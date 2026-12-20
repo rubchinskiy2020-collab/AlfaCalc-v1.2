@@ -3269,7 +3269,7 @@
                 const hasMinimum = Number.isFinite(Number(config.minPercent)) && config.minPercent != null;
                 const minimumMet = hasMinimum && baseCount > 0 && crossCount * 100 / baseCount >= Number(config.minPercent);
                 const minimumLabel = hasMinimum
-                    ? `<span style="color:${minimumMet ? 'var(--alfa-green)' : 'var(--alfa-red)'}; font-weight:700;"> · минимум ${Number(config.minPercent)}% · ${baseCount ? (minimumMet ? 'выполнен' : 'не выполнен') : 'нет продаж базы'}</span>`
+                    ? `<span style="color:${minimumMet ? 'var(--alfa-green)' : 'var(--alfa-red)'}; font-weight:700;"> · минимум ${Number(config.minPercent)}% · ${baseCount ? (minimumMet ? 'выполнен' : 'не выполнен') : 'нет продаж'}</span>`
                     : '';
                 return `<div style="padding:11px 2px; border-top:1px solid var(--alfa-border);">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px;"><span style="font-weight:680;">${escapeSalesGroupText(rateTitle(config))}</span><b style="white-space:nowrap;">— ${percent}</b></div>
