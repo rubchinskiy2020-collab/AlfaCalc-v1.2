@@ -1179,6 +1179,27 @@
 #template-list .np-place{align-items:flex-start}
 #template-list span{white-space:pre-wrap}
 #template-editor textarea{min-height:84px;resize:vertical;font:inherit;line-height:1.45}
+        header { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+        .modal {
+            padding-top: calc(10px + env(safe-area-inset-top, 0px));
+            padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        }
+        @media (max-width: 390px) {
+            #settings-modal {
+                padding-top: calc(4px + env(safe-area-inset-top, 0px));
+                padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+        @media (max-width: 480px) {
+            .date-navigator { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+            .date-section-title { grid-area:1/1; }
+            .date-picker-wrap { display:contents; }
+            .date-input { grid-area:1/2/2/4; width:100%; min-width:0; font-size:16px; }
+            .btn-date-nav,.btn-date-today { min-height:38px; padding:6px 2px; }
+            .btn-date-nav:first-of-type { grid-area:2/1; }
+            .btn-date-today { grid-area:2/2; }
+            .btn-date-nav:last-of-type { grid-area:2/3; }
+        }
 </style>
 </head>
 <body>
