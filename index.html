@@ -1151,6 +1151,20 @@
                 padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
             }
         }
+#set-tab-pen{grid-column:1/-1}
+#pen-control{color:white;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
+#pen-control label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+#pen-control input{width:19px;height:19px;accent-color:var(--alfa-red)}
+#pen-control button{color:white;background:#ffffff20;border:none;padding:9px;border-radius:9px;cursor:pointer}
+#pen-detail{text-align:left;color:white;font-size:13px;background:#ffffff0f;border-radius:10px;padding:10px}
+#pen-detail summary{cursor:pointer;color:#ffbc95;font-weight:700}
+#pen-info{white-space:pre-line;overflow-wrap:anywhere;line-height:1.45;margin-top:8px}
+#set-pane-pen label{display:block;font-size:13px;font-weight:600;min-width:0}
+#set-pane-pen .input-text{display:block;width:100%;margin-top:5px;font-size:16px}
+#pen-steps{display:grid;gap:10px}
+#pen-steps .np-line{align-items:end;display:grid;grid-template-columns:1fr 1fr auto}
+#pen-goals .np-line label{min-width:100px}
+#pen-goals strong{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1388,6 +1402,11 @@
             <div class="label">Чистый доход на руки</div>
             <div class="amount" id="month-net-profit" style="color:var(--alfa-green);">0 ₽</div>
             
+            <div id="pen-control">
+                <label><input id="pen-on" type="checkbox" onchange="togglePenalty(this.checked)">Рассчитать с депремом</label>
+                <button type="button" onclick="openSettings();switchSettingsTab('pen')">Правила</button>
+            </div>
+            <details id="pen-detail" hidden><summary id="pen-summary"></summary><div id="pen-info"></div></details>
             <div class="month-breakdown-grid">
                 <div class="breakdown-row"><span>Начислено:</span><b id="month-gross-profit">0 ₽</b></div>
                 <div class="breakdown-row"><span>Бензин:</span><b id="month-fuel-profit" style="color:#FF766C;">0 ₽</b></div>
@@ -1492,7 +1511,27 @@
         <div class="modal-content">
             <div class="card-title" style="margin-bottom: 10px;">
                 <span>Настройки</span><button class="btn-delete" aria-label="Сохранить и закрыть" title="Сохранить и закрыть" onclick="closeSettings()">✕</button></div>
-<div class="settings-nav-tabs"><button class="settings-nav-btn" id="set-tab-prod" onclick="switchSettingsTab('prod')">Продукты</button><button class="settings-nav-btn" id="set-tab-groups" onclick="switchSettingsTab('groups')">Группы</button><button class="settings-nav-btn" id="set-tab-profile" onclick="switchSettingsTab('profile')">Профиль</button><button class="settings-nav-btn" id="set-tab-fails" onclick="switchSettingsTab('fails')">Отказы</button><button class="settings-nav-btn" id="set-tab-shifts" onclick="switchSettingsTab('shifts')">Смены</button><button class="settings-nav-btn" id="set-tab-backup" onclick="switchSettingsTab('backup')">Данные</button></div><div id="settings-scroll">
+<div class="settings-nav-tabs"><button class="settings-nav-btn" id="set-tab-prod" onclick="switchSettingsTab('prod')">Продукты</button><button class="settings-nav-btn" id="set-tab-groups" onclick="switchSettingsTab('groups')">Группы</button><button class="settings-nav-btn" id="set-tab-profile" onclick="switchSettingsTab('profile')">Профиль</button><button class="settings-nav-btn" id="set-tab-fails" onclick="switchSettingsTab('fails')">Отказы</button><button class="settings-nav-btn" id="set-tab-shifts" onclick="switchSettingsTab('shifts')">Смены</button><button class="settings-nav-btn" id="set-tab-backup" onclick="switchSettingsTab('backup')">Данные</button><button class="settings-nav-btn" id="set-tab-pen" onclick="switchSettingsTab('pen')">Депрем</button></div><div id="settings-scroll">
+<div id="set-pane-pen" style="display:none" oninput="penInput(event.target)">
+    <div class="simple-card-box np-box">
+        <strong>Депрем за месяц</strong>
+        <div class="np-hint" id="pen-period"></div>
+        <button class="np-link" onclick="npEl('pen-file').click()">Загрузить правила из JSON</button>
+        <input hidden type="file" id="pen-file" accept=".json,application/json" onchange="importPenalty(this)">
+        <div class="np-hint">Проценты считаются по базе из «Продажи → Процент кросс-продаж». Цели в штуках учитывают все успешные встречи. Дневной ориентир на вычет не влияет.</div>
+    </div>
+    <div id="pen-goals"></div>
+    <button class="np-link" style="width:100%;margin-bottom:10px" onclick="penChange('goals')">＋ Добавить показатель</button>
+    <div class="simple-card-box np-box">
+        <strong>Шкала за невыполненные цели</strong>
+        <div class="np-hint">Берётся ставка самого высокого достигнутого порога. Ниже первого порога вычета нет.</div>
+        <div id="pen-steps"></div>
+        <button class="np-link" onclick="penChange('steps')">＋ Добавить порог</button>
+        <label>Если хотя бы один показатель равен нулю, %<input class="input-text" type="number" step="0.01" min="0" max="100" placeholder="Не применять" id="pen-zero"></label>
+        <div class="np-hint">Эта ставка заменяет шкалу. Оставь поле пустым, чтобы использовать только шкалу.</div>
+    </div>
+    <button class="np-link" onclick="penChanged=false;startPenaltyEdit();showToast('Изменения правил отменены')">Отменить изменения правил</button>
+</div>
 <div id="set-pane-profile"><div class="simple-card-box">
                     <h4>ФИО для отчётов</h4>
                     <input type="text" id="setting-banker-fio" class="input-text" placeholder="ФИО МБ (например: Иванов Иван Иванович)">
@@ -2420,6 +2459,7 @@
         function updateTaxRate(val) {
             state.taxRate = Math.min(100, Math.max(0, parseFloat(val) || 0));
             saveState();
+            renderCalendar();
             showToast("Процент вычета сохранен!");
         }
 
@@ -3328,6 +3368,164 @@
             if (validPlace(p)) saveDayDetails(tripType,p);
         }
 
+        // Rules are local to the device. Each revision starts in the selected month.
+        const penMonth = () => getYearMonthKey(currentCalendarDate);
+        function rulesFor(month) {
+            const versions = state.penaltyRules || {};
+            const key = Object.keys(versions).filter(k=>k<=month).sort().pop();
+            return key ? versions[key] : {goals:[], steps:[], zero:null};
+        }
+        function penaltyResult(month, gross, rules=rulesFor(month)) {
+            const meetings=[];
+            for(const [day,data] of Object.entries(state.daysData)) {
+                if(day.slice(0,7)!==month || state.schedule[day]?.cleared) continue;
+                for(const m of data.meetings) if(m.isSuccess) meetings.push(m);
+            }
+            const rows=[], used=new Set();
+            let missing=0, zero=false, blocked=!rules.goals.length;
+            for(const g of rules.goals) {
+                const item=state.sections.sec_cross?.items?.[g.key];
+                let base=meetings, error='';
+                if(!item) error='Выбери продукт';
+                else if(!meetings.length) error='Нет успешных встреч';
+                else if(used.has(g.key)) error='Продукт указан дважды';
+                else if(g.unit==='%' && item) {
+                    const config=state.salesRateConfigs.find(c=>c.crossKey===g.key);
+                    const sources=(config?.baseValues||[]).map(getCrossRateBase);
+                    const keys=new Set(sources.flatMap(b=>b.productKeys));
+                    if(!keys.size || sources.some(b=>!b.productKeys.length)) error='Настрой базу в «Процент кросс-продаж»';
+                    base=meetings.filter(m=>keys.has(m.productKey));
+                    if(!error && !base.length) error='Нет выдач по базе';
+                }
+                used.add(g.key);
+                if(!error && item.mode==='multi' && !g.stage && !item.subitems?.some(s=>getCrossSubitemRules(item,s).inSales)) error='Выбери этап продажи';
+                if(!error && g.stage && (item.mode!=='multi'||!item.subitems?.includes(g.stage))) error='Проверь этап';
+                const title=g.name||item?.name||'Показатель';
+                if(error) {blocked=true;rows.push(title+' · '+error);continue;}
+                const n=base.filter(m=>g.stage ? m.multiCross?.[g.key]?.[g.stage] :
+                    item.mode==='multi'?isCrossStageConfigured(m,g.key,'inSales'):m.checkedItems?.includes(g.key)).length;
+                const percent=g.unit==='%';
+                const met=percent ? n*10000>=Math.round(g.target*100)*base.length : n>=g.target;
+                if(!met) missing++;
+                if(!n) zero=true;
+                const value=percent ? (n*100/base.length).toLocaleString('ru-RU',{maximumFractionDigits:2})+'% ('+n+'/'+base.length+')' : n+' шт.';
+                rows.push((met?'✓ ':'✗ ')+title+' · '+value+' / план '+g.target+g.unit+(g.note?'\nОриентир: '+g.note:''));
+            }
+            const override=zero && rules.zero!==null;
+            // A confirmed zero determines the rate even if other metrics lack a base.
+            if (override && meetings.length) blocked=false;
+            const tier=rules.steps.filter(s=>missing>=s.from).sort((a,b)=>b.from-a.from)[0];
+            const rate=blocked?0:override?rules.zero:tier?.rate||0;
+            const reason=!rules.goals.length?'Добавь показатели в настройках':blocked?'Расчёт приостановлен. Проверь показатели ниже.':
+                override?'Есть нулевой показатель. Применяется только ставка за ноль.':'Не выполнено: '+missing+' из '+rules.goals.length;
+            return {blocked,rate,rows,reason,amount:Math.round(Math.max(0,gross)*rate/100)};
+        }
+        function displayPenalty(gross) {
+            const month=penMonth(), enabled=!!state.penaltyOn?.[month];
+            npEl('pen-on').checked=enabled;
+            npEl('pen-detail').hidden=!enabled;
+            if(!enabled) return 0;
+            const p=penaltyResult(month,gross);
+            npEl('pen-summary').textContent=p.blocked?'Депрем не применён':'Депрем '+p.rate+'% · −'+p.amount.toLocaleString('ru-RU')+' ₽';
+            npEl('pen-detail').open=p.blocked || npEl('pen-detail').open;
+            npEl('pen-info').textContent=[p.reason,...p.rows,'База: все начисления за месяц до бензина и налога. РХР отдельно.'].join('\n\n');
+            return p.amount;
+        }
+        function togglePenalty(on) {
+            state.penaltyOn ??= {};
+            state.penaltyOn[penMonth()]=on;
+            saveState(true);
+            renderCalendar();
+        }
+        let penDraft, penChanged=false, penPeriod;
+        function startPenaltyEdit() {
+            penPeriod=penMonth();
+            penDraft=JSON.parse(JSON.stringify(rulesFor(penPeriod)));
+            penChanged=false;
+            renderPenaltyEditor();
+        }
+        function penOptions(options,value) {
+            return options.map(([key,label])=>'<option value="'+escapeSalesGroupText(key)+'" '+(key===value?'selected':'')+'>'+escapeSalesGroupText(label)+'</option>').join('');
+        }
+        function renderPenaltyEditor() {
+            const items=state.sections.sec_cross?.items||{};
+            const esc=escapeSalesGroupText;
+            npEl('pen-period').textContent='Правила с '+penPeriod.split('-').reverse().join('.')+' до следующего изменения. Месяц выбирается в графике.';
+            npEl('pen-goals').innerHTML=penDraft.goals.map((g,i)=>{
+                const item=items[g.key];
+                const stages=item?.mode==='multi' ? item.subitems||[] : [];
+                return `<div class="simple-card-box np-box" data-goal="${i}">
+                    <div class="np-line"><strong style="flex:1">${esc(g.name||'Показатель '+(i+1))}</strong><button type="button" class="np-link" onclick="penChange('goals',${i})">Удалить</button></div>
+                    <label>Кросс-продукт<select class="input-text" data-field="key">${penOptions([['','Выбери продукт'],...Object.entries(items).map(([k,v])=>[k,v.name])],g.key)}</select></label>
+                    ${stages.length?`<label>Зачёт продажи<select class="input-text" data-field="stage">${penOptions([['','По настройкам «В продажи»'],...stages.map(s=>[s,s])],g.stage)}</select></label>`:''}
+                    <div class="np-line"><label>Цель за месяц<input class="input-text" type="number" step="0.01" min="0.01" required data-field="target" value="${esc(g.target??'')}"></label>
+                    <label>Единица<select class="input-text" data-field="unit">${penOptions([['%','Проценты'],[' шт.','Штуки']],g.unit)}</select></label></div>
+                    <label>Ориентир на день<input class="input-text" data-field="note" value="${esc(g.note||'')}" placeholder="Необязательно"></label>
+                </div>`;
+            }).join('');
+            npEl('pen-steps').innerHTML=penDraft.steps.map((s,i)=>`<div class="np-line" data-step="${i}">
+                <label>От скольких целей<input class="input-text" type="number" min="1" step="1" required data-field="from" value="${esc(s.from)}"></label>
+                <label>Вычет, %<input class="input-text" type="number" min="0" max="100" step="0.01" required data-field="rate" value="${esc(s.rate)}"></label>
+                <button type="button" class="np-link" aria-label="Удалить ставку" onclick="penChange('steps',${i})">×</button></div>`).join('');
+            npEl('pen-zero').value=penDraft.zero??'';
+        }
+        function penInput(el) {
+            if(el.type==='file') return;
+            penChanged=true;
+            const value=el.type==='number'?(el.value===''?null:el.valueAsNumber):el.value;
+            if(el.id==='pen-zero') {penDraft.zero=value;return;}
+            const row=el.closest('[data-goal],[data-step]');
+            if(!row)return;
+            const target=row.dataset.goal!==undefined?penDraft.goals[row.dataset.goal]:penDraft.steps[row.dataset.step];
+            target[el.dataset.field]=value;
+            if(el.dataset.field==='key') {
+                target.stage='';
+                target.name=state.sections.sec_cross?.items?.[value]?.name||'';
+                renderPenaltyEditor();
+            }
+        }
+        function penChange(list,index) {
+            penChanged=true;
+            if(index!==undefined) penDraft[list].splice(index,1);
+            else if(list==='goals') penDraft.goals.push({name:'',key:'',stage:'',target:1,unit:'%',note:''});
+            else penDraft.steps.push({from:Math.max(0,...penDraft.steps.map(s=>s.from))+1,rate:0});
+            renderPenaltyEditor();
+        }
+        function commitPenalty() {
+            if(!penChanged) return true;
+            const fail=msg=>{switchSettingsTab('pen');alert(msg);return false;};
+            const {steps,goals,zero}=penDraft;
+            const validRate=n=>Number.isFinite(n)&&n>=0&&n<=100;
+            if(goals.some(g=>!Number.isFinite(g.target)||g.target<=0||(g.unit==='%'?g.target>100:!Number.isInteger(g.target)))) return fail('Укажи цель больше нуля. Процент — до 100, штуки — целым числом.');
+            if(steps.some(s=>!Number.isInteger(s.from)||s.from<1||!validRate(s.rate))||new Set(steps.map(s=>s.from)).size!==steps.length || (zero!==null&&!validRate(zero))) return fail('Проверь шкалу. Пороги должны быть разными целыми числами от 1, ставки — от 0 до 100%.');
+            state.penaltyRules??={};
+            state.penaltyRules[penPeriod]=JSON.parse(JSON.stringify(penDraft));
+            penChanged=false;
+            return true;
+        }
+        async function importPenalty(fileInput) {
+            const file=fileInput.files[0];
+            if(!file)return;
+            try {
+                const p=JSON.parse(await file.text());
+                if(p.format!=='AlfaCalc-penalty-1'||!Array.isArray(p.goals)||!Array.isArray(p.steps)) throw Error();
+                const items=Object.entries(state.sections.sec_cross?.items||{});
+                const clean=x=>String(x).trim().toLowerCase();
+                const goals=p.goals.map(g=>{
+                    const matches=items.filter(([,v])=>g.aliases.map(clean).includes(clean(v.name)));
+                    const [key,item]=matches.length===1?matches[0]:['',null];
+                    return {name:String(g.name),key,target:Number(g.target),unit:g.unit==='%'?'%':' шт.',note:String(g.note||''),
+                        stage:item?.subitems?.find(s=>clean(s)===clean(g.stage||''))||''};
+                });
+                if(penDraft.goals.length && !confirm('Заменить текущие правила депрема? Остальные настройки останутся.'))return;
+                penDraft={goals,steps:p.steps.map(s=>({from:Number(s.from),rate:Number(s.rate)})),zero:p.zero==null?null:Number(p.zero)};
+                penChanged=true;
+                renderPenaltyEditor();
+                showToast('Проверь выбранные кросс-продукты');
+            } catch {alert('Выбери JSON с правилами депрема.');}
+            finally {fileInput.value='';}
+        }
+
         function renderCalendar() {
             const year = currentCalendarDate.getFullYear();
             const month = currentCalendarDate.getMonth();
@@ -3444,7 +3642,8 @@
                 ...rxrLines, unassignedTrips ? 'Без выбранного НП: ' + unassignedTrips + '. Выбери НП в графике для расчёта.' : ''].filter(Boolean).join('\n');
 
             const rate = state.taxRate || 0;
-            const taxableAmount = Math.max(0, totalMonthGross - totalMonthFuel);
+            const deduction = displayPenalty(totalMonthGross);
+            const taxableAmount = Math.max(0, totalMonthGross - deduction - totalMonthFuel);
             const totalMonthTax = Math.round(taxableAmount * (rate / 100));
             const totalMonthNet = Math.max(0, taxableAmount - totalMonthTax);
 
@@ -3820,8 +4019,9 @@
 
         /* НАСТРОЙКИ (UI) */
         function switchSettingsTab(tab) {
+            if (tab==='pen') renderPenaltyEditor();
             document.getElementById('settings-scroll').scrollTop = 0;
-            ['prod', 'groups', 'profile', 'fails', 'shifts', 'backup'].forEach(t => {
+            ['prod', 'groups', 'profile', 'fails', 'shifts', 'backup', 'pen'].forEach(t => {
                 const pane = document.getElementById(`set-pane-${t}`);
                 const btn = document.getElementById(`set-tab-${t}`);
                 if (pane) pane.style.display = (t === tab) ? 'block' : 'none';
@@ -3830,6 +4030,7 @@
         }
 
         function openSettings() {
+            startPenaltyEdit();
             editCommentTemplate();
             renderCommentTemplates();
             endPlaceEdit();
@@ -3843,6 +4044,7 @@
         }
 
         function closeSettings() {
+            if (!commitPenalty()) return;
             const draft=commentEl('template-text').value.trim();
             if (draft && draft!==state.commentTemplates[editingComment] && !saveCommentTemplate()) return;
             const fields = [...document.querySelectorAll('#dynamic-meeting-form-fail select, #form-sel-sec_main')].map(el=>[el.id,el.value]);
@@ -4404,6 +4606,9 @@
                 saved[key] = value;
                 try { localStorage.setItem(PANEL_KEY, JSON.stringify(saved)); } catch {}
             }
+            const penDetail = document.getElementById('pen-detail');
+            penDetail.open = saved.penOpen === true;
+            penDetail.addEventListener('toggle', () => remember('penOpen', penDetail.open));
             const rxr = document.getElementById('rxr-box');
             rxr.open = saved.rxrOpen === true;
             rxr.addEventListener('toggle', () => remember('rxrOpen', rxr.open));
