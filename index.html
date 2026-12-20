@@ -1373,8 +1373,13 @@
                 <div style="font-size:12px; color:var(--alfa-muted); margin:-5px 0 12px;">Для каждой кросс-продажи выбери основные продукты и группы. Их продажи сложатся без повторного учёта.</div>
                 <div style="display:grid; grid-template-columns:1fr; gap:9px;">
                     <label style="font-size:12px; font-weight:700;">Кросс-продажа
-                        <select id="cross-rate-cross" class="input-text" style="margin-top:4px;" onchange="updateCrossRateWidget()"></select>
+                        <select id="cross-rate-cross" class="input-text" style="margin-top:4px;" onchange="renderRatePartners([]);updateCrossRateWidget()"></select>
                     </label>
+                    <details id="rate-merge" class="simple-card-box" style="margin:0">
+                        <summary style="font-size:14px;cursor:pointer;font-weight:700">Объединить кросс-продажи</summary>
+                        <div class="np-hint">Отметь другие варианты этого продукта. Одна встреча засчитывается один раз. Тарифы остаются раздельными.</div>
+                        <div id="rate-partners" style="display:grid;gap:6px;margin-top:8px"></div>
+                    </details>
                     <div style="font-size:12px; font-weight:700;">Основные продукты и группы <span style="font-weight:500; color:var(--alfa-muted);">(можно выбрать несколько)</span>
                         <div id="cross-rate-bases" style="display:grid; gap:5px; margin-top:5px;"></div>
                     </div>
@@ -1738,6 +1743,7 @@
                     normalized.push({
                         id: config.id || 'sales-rate-' + Date.now() + '-' + normalized.length,
                         crossKey: config.crossKey,
+                        partners: rateKeys(config).slice(1),
                         baseValues: [...new Set(bases)],
                         minPercent
                     });
@@ -3038,6 +3044,34 @@
             showToast('Отчет по отказам скопирован!');
         }
 
+        function rateKeys(config) {
+            return [...new Set([config.crossKey,...(Array.isArray(config.partners)?config.partners:[])].filter(Boolean))];
+        }
+        function rateTitle(config) {
+            return rateKeys(config).map(k=>state.sections.sec_cross?.items?.[k]?.name||'Удалённый продукт').join(' + ');
+        }
+        function rateHit(meeting,keys) {
+            return keys.some(k=>{
+                const product=state.sections.sec_cross?.items?.[k];
+                return product && (product.mode==='multi' ? isCrossStageConfigured(meeting,k,'inSales') : meeting.checkedItems?.includes(k));
+            });
+        }
+        function dailyRateCount(config,baseKeys) {
+            const base=new Set(baseKeys), keys=rateKeys(config);
+            return getActiveDayData().meetings.filter(m=>m.isSuccess && base.has(m.productKey) && rateHit(m,keys)).length;
+        }
+        function selectedPartners() {
+            return [...document.querySelectorAll('#rate-partners input:checked')].map(el=>el.value);
+        }
+        function renderRatePartners(selected) {
+            const key=npEl('cross-rate-cross').value;
+            const choices=Object.entries(state.sections.sec_cross?.items||{}).filter(([k])=>k!==key);
+            npEl('rate-merge').hidden=!choices.length;
+            npEl('rate-partners').innerHTML=choices.map(([k,item])=>
+                `<label class="np-line" style="font-size:14px;min-height:36px"><input type="checkbox" value="${escapeSalesGroupText(k)}" ${selected.includes(k)?'checked':''} onchange="updateCrossRateWidget()">${escapeSalesGroupText(item.name)}</label>`
+            ).join('');
+            npEl('rate-merge').open=selected.length>0;
+        }
         let editingCrossRateConfigId = null;
 
         function renderCrossRateWidget(issuedCounts = lastIssuedCounts) {
@@ -3054,6 +3088,7 @@
             if (Object.prototype.hasOwnProperty.call(crossItems, previousCross)) crossSelect.value = previousCross;
             if (editing && Object.prototype.hasOwnProperty.call(crossItems, editing.crossKey)) crossSelect.value = editing.crossKey;
             crossSelect.disabled = !crossOptions.length;
+            renderRatePartners(editing?rateKeys(editing).slice(1):selectedPartners());
             const selectedSet = new Set(selectedBases || []);
             const choices = [
                 ...(state.salesGroups || []).map(group => ({ value: `group:${group.id}`, label: `Группа: ${group.name}` })),
@@ -3109,13 +3144,16 @@
                 return;
             }
 
-            const crossCount = getCrossSalesCount(crossKey, crossItem, mainProductKeys);
+            const selection={crossKey,partners:selectedPartners()};
+            const crossCount = dailyRateCount(selection,mainProductKeys);
             const mainCount = mainProductKeys.reduce((total, key) => total + (issuedCounts[key] || 0), 0);
             const percent = mainCount ? (crossCount / mainCount) * 100 : null;
             percentEl.textContent = percent === null ? '—' : `${percent.toFixed(1)}%`;
             detailEl.textContent = `${crossCount} / ${mainCount} · ${mainLabel}`;
 
-            if (crossItem.mode === 'multi') {
+            if(selection.partners.length) {
+                hintEl.textContent=rateTitle(selection)+' · одна встреча учитывается один раз.';
+            } else if (crossItem.mode === 'multi') {
                 const salesStages = (crossItem.subitems || []).filter(sub => getCrossSubitemRules(crossItem, sub).inSales);
                 hintEl.textContent = salesStages.length
                     ? `В числителе встречи с этапом «${salesStages.join('», «')}».`
@@ -3148,9 +3186,23 @@
             const minPercent = minRaw === '' ? null : Number(minRaw);
             if (minPercent !== null && (!Number.isFinite(minPercent) || minPercent < 0)) return showToast('Минимальный процент должен быть не меньше нуля');
             if (!Array.isArray(state.salesRateConfigs)) state.salesRateConfigs = [];
-            if (editingCrossRateConfigId && state.salesRateConfigs.some(c=>c.id!==editingCrossRateConfigId && c.crossKey===crossKey))
-                return showToast('Этот продукт уже есть в списке. Измени его показатель.');
-            let config = state.salesRateConfigs.find(item => item.id === editingCrossRateConfigId) || state.salesRateConfigs.find(item => item.crossKey === crossKey);
+            const partners=selectedPartners();
+            const keys=new Set([crossKey,...partners]);
+            let config=state.salesRateConfigs.find(c=>c.id===editingCrossRateConfigId) ||
+                state.salesRateConfigs.find(c=>c.crossKey===crossKey);
+            const overlaps=state.salesRateConfigs.filter(c=>c!==config && rateKeys(c).some(k=>keys.has(k)));
+            if (overlaps.some(c=>rateKeys(c).some(k=>!keys.has(k)))) {
+                alert('Этот продукт уже входит в другой показатель. Открой его через карандаш, чтобы изменить состав.');
+                return;
+            }
+            if (!editingCrossRateConfigId && config && rateKeys(config).length>1 && rateKeys(config).some(k=>!keys.has(k))) {
+                alert('Открой объединённый показатель через карандаш, чтобы изменить состав.');
+                return;
+            }
+            if (overlaps.length) {
+                if(!confirm('Объединить в один показатель? Отдельные строки «'+overlaps.map(rateTitle).join('», «')+'» будут заменены общей базой и минимумом из этой формы. Тарифы не изменятся.')) return;
+                state.salesRateConfigs=state.salesRateConfigs.filter(c=>!overlaps.includes(c));
+            }
             if (config) {
                 config.crossKey = crossKey;
                 config.baseValues = [...new Set(baseValues)];
@@ -3159,7 +3211,9 @@
                 config = { id: 'sales-rate-' + Date.now(), crossKey, baseValues: [...new Set(baseValues)], minPercent };
                 state.salesRateConfigs.push(config);
             }
+            config.partners=partners;
             editingCrossRateConfigId = null;
+            renderRatePartners([]);
             const minPercentInput = document.getElementById('cross-rate-min-percent');
             if (minPercentInput) minPercentInput.value = '';
             saveState(true);
@@ -3177,6 +3231,7 @@
         }
 
         function cancelCrossRateConfigEdit() {
+            renderRatePartners([]);
             editingCrossRateConfigId = null;
             const minPercentInput = document.getElementById('cross-rate-min-percent');
             if (minPercentInput) minPercentInput.value = '';
@@ -3187,6 +3242,7 @@
             if (!Array.isArray(state.salesRateConfigs) || !state.salesRateConfigs[index]) return;
             if (state.salesRateConfigs[index].id === editingCrossRateConfigId) editingCrossRateConfigId = null;
             state.salesRateConfigs.splice(index, 1);
+            renderRatePartners([]);
             saveState(true);
             renderCrossRateWidget(lastIssuedCounts);
             showToast('Настройка удалена');
@@ -3205,9 +3261,9 @@
                 const bases = (config.baseValues || (config.baseValue ? [config.baseValue] : [])).map(getCrossRateBase).filter(base => base.productKeys.length);
                 const baseProductKeys = [...new Set(bases.flatMap(base => base.productKeys))];
                 if (!crossItem || !baseProductKeys.length) {
-                    return `<div style="display:flex; justify-content:space-between; gap:8px; padding:11px 2px; border-top:1px solid var(--alfa-border); font-size:14px;"><span>${escapeSalesGroupText(crossItem?.name || 'Кросс-продажа')}</span><b>—</b></div>`;
+                    return `<div style="display:flex; justify-content:space-between; gap:8px; padding:11px 2px; border-top:1px solid var(--alfa-border); font-size:14px;"><span>${escapeSalesGroupText(rateTitle(config))}</span><b>—</b></div>`;
                 }
-                const crossCount = getCrossSalesCount(config.crossKey, crossItem, baseProductKeys);
+                const crossCount = dailyRateCount(config,baseProductKeys);
                 const baseCount = baseProductKeys.reduce((total, key) => total + (issuedCounts[key] || 0), 0);
                 const percent = baseCount ? `${((crossCount / baseCount) * 100).toFixed(1)}%` : '—';
                 const hasMinimum = Number.isFinite(Number(config.minPercent)) && config.minPercent != null;
@@ -3216,7 +3272,7 @@
                     ? `<span style="color:${minimumMet ? 'var(--alfa-green)' : 'var(--alfa-red)'}; font-weight:700;"> · минимум ${Number(config.minPercent)}% · ${baseCount ? (minimumMet ? 'выполнен' : 'не выполнен') : 'нет продаж базы'}</span>`
                     : '';
                 return `<div style="padding:11px 2px; border-top:1px solid var(--alfa-border);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px;"><span style="font-weight:680;">${escapeSalesGroupText(crossItem.name)}</span><b style="white-space:nowrap;">— ${percent}</b></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px;"><span style="font-weight:680;">${escapeSalesGroupText(rateTitle(config))}</span><b style="white-space:nowrap;">— ${percent}</b></div>
                     <div style="font-size:11px; color:var(--alfa-muted); margin-top:3px;">${crossCount} из ${baseCount} · ${escapeSalesGroupText(bases.map(base => base.name).join(' + '))}${minimumLabel}</div>
                 </div>`;
             }).join('');
@@ -3234,12 +3290,12 @@
                 const crossItem = state.sections.sec_cross?.items?.[config.crossKey];
                 const bases = (config.baseValues || (config.baseValue ? [config.baseValue] : [])).map(getCrossRateBase).filter(base => base.productKeys.length);
                 const baseKeys = [...new Set(bases.flatMap(base => base.productKeys))];
-                const crossCount = crossItem && baseKeys.length ? getCrossSalesCount(config.crossKey, crossItem, baseKeys) : 0;
+                const crossCount = crossItem && baseKeys.length ? dailyRateCount(config,baseKeys) : 0;
                 const baseCount = baseKeys.reduce((total, key) => total + (issuedCounts[key] || 0), 0);
                 const percent = baseCount ? `${((crossCount / baseCount) * 100).toFixed(1)}%` : '—';
                 const minimumLabel = config.minPercent == null ? 'Минимум не задан' : `Мин. ${Number(config.minPercent)}%`;
                 return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid var(--alfa-border);">
-                    <div style="min-width:0;"><b style="font-size:12px;">${escapeSalesGroupText(crossItem?.name || 'Кросс-продажа')}</b><div style="font-size:11px; color:var(--alfa-muted); margin-top:2px;">${escapeSalesGroupText(bases.map(base => base.name).join(' + ') || 'Нет выбранной базы')} · ${percent} · ${minimumLabel}</div></div>
+                    <div style="min-width:0;"><b style="font-size:12px;">${escapeSalesGroupText(rateTitle(config))}</b><div style="font-size:11px; color:var(--alfa-muted); margin-top:2px;">${escapeSalesGroupText(bases.map(base => base.name).join(' + ') || 'Нет выбранной базы')} · ${percent} · ${minimumLabel}</div></div>
                     <div style="display:flex; gap:4px; flex:none;"><button class="btn-order-move" title="Изменить" onclick="editCrossRateConfig(${index})">✏️</button><button class="btn-remove-prod" title="Удалить" onclick="removeCrossRateConfig(${index})">🗑️</button></div>
                 </div>`;
             }).join('');
@@ -3376,7 +3432,7 @@
             const key = Object.keys(versions).filter(k=>k<=month).sort().pop();
             const scale=key ? versions[key] : {steps:[2,3,4,5].map(from=>({from,rate:(from-1)*5})),zero:20};
             const goals=state.salesRateConfigs.filter(c=>Number(c.minPercent)>0).map(c=>({
-                key:c.crossKey,name:state.sections.sec_cross?.items?.[c.crossKey]?.name||'Удалённый продукт',
+                key:c.crossKey,keys:rateKeys(c),name:rateTitle(c),
                 target:Number(c.minPercent),unit:'%',baseValues:c.baseValues
             }));
             return {steps:scale.steps,zero:scale.zero,goals};
@@ -3392,7 +3448,7 @@
             for(const g of rules.goals) {
                 const item=state.sections.sec_cross?.items?.[g.key];
                 let base=meetings, error='';
-                if(!item) error='Выбери продукт';
+                if(g.keys.some(k=>!state.sections.sec_cross?.items?.[k])) error='Проверь состав показателя';
                 else if(!meetings.length) error='Нет успешных встреч';
                 else if(used.has(g.key)) error='Продукт указан дважды';
                 else {
@@ -3403,10 +3459,13 @@
                     if(!error && !base.length) error='Нет выдач по базе';
                 }
                 used.add(g.key);
-                if(!error && item.mode==='multi' && !item.subitems?.some(s=>getCrossSubitemRules(item,s).inSales)) error='Выбери этап продажи';
+                if(!error && g.keys.some(k=>{
+                    const variant=state.sections.sec_cross.items[k];
+                    return variant.mode==='multi' && !variant.subitems?.some(s=>getCrossSubitemRules(variant,s).inSales);
+                })) error='Выбери этап продажи';
                 const title=g.name||item?.name||'Показатель';
                 if(error) {blocked=true;rows.push(title+' · '+error);continue;}
-                const n=base.filter(m=>item.mode==='multi'?isCrossStageConfigured(m,g.key,'inSales'):m.checkedItems?.includes(g.key)).length;
+                const n=base.filter(m=>rateHit(m,g.keys)).length;
                 const actual=n*100/base.length;
                 const met=actual>=g.target;
                 if(!met) missing++;
