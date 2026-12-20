@@ -1328,18 +1328,18 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-panel="history">
             <div class="card-title">3. История встреч за выбранный день</div>
             <div class="history-list" id="history-list-container"></div>
         </div>
 
-        <div class="card">
+        <div class="card" data-panel="daily-report">
             <div class="card-title">4. Итоговый отчет за день</div>
             <div class="report-preview" id="day-report-preview">Здесь будет сформирован отчет...</div>
             <button class="btn-primary" onclick="copyDayReport()">Скопировать ежедневный отчет</button>
         </div>
 
-        <div class="card">
+        <div class="card" data-panel="fuel">
             <div class="card-title">
                 <span>5. ⛽ Расход бензина</span>
                 <span style="font-size:12px; color:var(--alfa-muted); font-weight:600;">Вычитается в графике</span>
@@ -1375,7 +1375,7 @@
 
     <!-- ВКЛАДКА 2: ПОЛНЫЙ ОТЧЕТ ПО ПРОДАЖАМ -->
     <div id="tab-sales" class="container" style="display: none;">
-        <div class="card">
+        <div class="card" data-panel="sales">
             <div class="card-title">
                 <span>📊 Полный отчет по продажам</span>
                 <div style="display:flex; align-items:center; gap:6px;">
@@ -1388,7 +1388,7 @@
             <button class="btn-primary" onclick="copyFullSalesReport()">Скопировать отчет по продажам</button>
         </div>
 
-        <div class="card">
+        <div class="card" data-panel="failures">
             <div class="card-title">
                 <span>🛑 Отчет по отказам и неуспешным встречам</span>
                 <span id="failure-report-date" style="font-size:12px; color:var(--alfa-muted); white-space:nowrap;"></span>
@@ -1397,7 +1397,7 @@
             <button class="btn-primary" onclick="copyFailureReport()">Скопировать отчет по отказам</button>
         </div>
 
-        <div class="card">
+        <div class="card" data-panel="cross-rate">
             <div class="card-title cross-rate-card-title">
                 <span>📈 Процент кросс-продаж</span>
                 <button class="btn-icon" id="cross-rate-settings-toggle" title="Настройки процентов" aria-expanded="false" onclick="toggleCrossRateSettings()">⚙️</button>
@@ -1431,7 +1431,7 @@
 
     <!-- ВКЛАДКА 3: ГРАФИК РАБОТЫ И ДОХОД -->
     <div id="tab-schedule" class="container" style="display: none;">
-        <div class="card profit-box" style="background: linear-gradient(135deg, #1B2028 0%, #2F3642 100%);">
+        <div class="card profit-box" data-panel="income" style="background: linear-gradient(135deg, #1B2028 0%, #2F3642 100%);">
             <div class="label">Чистый доход на руки</div>
             <div class="amount" id="month-net-profit" style="color:var(--alfa-green);">0 ₽</div>
             
@@ -1452,7 +1452,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-panel="calendar">
             <div class="calendar-header">
                 <button class="btn-icon" onclick="changeMonth(-1)">◀</button>
                 <div class="calendar-month-title" id="calendar-title">Месяц 2026</div>
@@ -2362,6 +2362,7 @@
         function hardResetApp() {
             if (confirm("Вы уверены? Это полностью сотрет все данные из памяти браузера и вернет абсолютно пустое приложение.")) {
                 localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(PANEL_KEY);
                 location.reload();
             }
         }
@@ -4414,7 +4415,20 @@
             button.setAttribute('aria-expanded', String(isOpen));
         }
 
+        const PANEL_KEY = STORAGE_KEY + ':panels';
         function initializeCollapsibleSections() {
+            let saved = {};
+            try {
+                const parsed = JSON.parse(localStorage.getItem(PANEL_KEY));
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+            } catch {}
+            function remember(key, value) {
+                saved[key] = value;
+                try { localStorage.setItem(PANEL_KEY, JSON.stringify(saved)); } catch {}
+            }
+            const rxr = document.getElementById('rxr-box');
+            rxr.open = saved.rxrOpen === true;
+            rxr.addEventListener('toggle', () => remember('rxrOpen', rxr.open));
             const panels = document.querySelectorAll('#tab-calc .card:not(#meeting-result-card):not(.daily-summary-card), #tab-sales .card, #tab-schedule .card, #tab-calc .t0-banner-box');
             panels.forEach(panel => {
                 let heading = panel.querySelector(':scope > .card-title, :scope > .label, :scope > .calendar-header, :scope > .t0-header, :scope > .summary-heading');
@@ -4429,14 +4443,18 @@
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'collapse-toggle';
-                button.setAttribute('aria-expanded', 'true');
-                button.setAttribute('aria-label', 'Свернуть раздел');
-                button.textContent = '⌃';
-                button.addEventListener('click', () => {
-                    const collapsed = panel.classList.toggle('collapsed');
+                const key = panel.dataset.panel || panel.id;
+                function setCollapsed(collapsed) {
+                    panel.classList.toggle('collapsed', collapsed);
                     button.setAttribute('aria-expanded', String(!collapsed));
                     button.setAttribute('aria-label', collapsed ? 'Развернуть раздел' : 'Свернуть раздел');
                     button.textContent = collapsed ? '⌄' : '⌃';
+                }
+                setCollapsed(saved[key] === true);
+                button.addEventListener('click', () => {
+                    const collapsed = !panel.classList.contains('collapsed');
+                    setCollapsed(collapsed);
+                    remember(key, collapsed);
                 });
                 heading.appendChild(button);
             });
