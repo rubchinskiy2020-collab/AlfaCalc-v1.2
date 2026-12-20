@@ -1681,6 +1681,7 @@
     <div class="toast" id="toast-msg">Отчет скопирован!</div>
 
     <script>
+        // Permanent storage namespace. Never derive it from a release or URL.
         const STORAGE_KEY = 'alfacalc_v1_2';
 
         const emptySections = {
@@ -1719,7 +1720,9 @@
         let currentPlanMonthDate = new Date();
         let selectedDayKey = null;
         let toastTimeout = null;
-        let saveDebounceTimer = null;
+        let lastStoredText = null;
+        let storageLocked = false;
+        let warnedAboutStorage = false;
         let currentCalculatedTodayProfit = 0;
         let isCurrentMeetingSuccess = true;
 
@@ -1995,54 +1998,48 @@
             const input = document.getElementById('client-info');
             if (input) input.value = '';
             stripCustomerPersonalDataFromState();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            saveState(true);
             buildNewFormatDayReport(lastIssuedCounts, true, true);
         }
 
+        function readStoredState(raw) {
+            const data = JSON.parse(raw);
+            const record = value => value && typeof value === 'object' && !Array.isArray(value);
+            if (!record(data) || !record(data.sections) || !record(data.daysData) || !record(data.schedule))
+                throw new Error('Invalid saved data');
+            for (const day of Object.values(data.daysData)) {
+                if (!record(day) || !Array.isArray(day.meetings)) throw new Error('Invalid day');
+                day.fuel ??= {km:0,liters:0,cost:0};
+            }
+            for (const key of ['dayPlanTemplate','salesGroups','salesRateConfigs','places','commentTemplates']) {
+                if (key in data && !Array.isArray(data[key])) throw new Error('Invalid '+key);
+            }
+            // Merge missing defaults while retaining fields introduced by other releases.
+            const restored = {...state, ...data};
+            restored.sections = {...state.sections, ...data.sections};
+            restored.fuelSettings = {...state.fuelSettings, ...data.fuelSettings};
+            restored.salesRateConfigs = normalizeSalesRateConfigs(restored.salesRateConfigs);
+            restored.places = restored.places.map(fullTripPlace);
+            for (const day of Object.values(restored.schedule)) {
+                if (day?.place) day.place = fullTripPlace(day.place);
+            }
+            return restored;
+        }
+
         function loadState() {
-
-
-
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    if (parsed.bankerFio) state.bankerFio = parsed.bankerFio;
-                    if (parsed.workNotes !== undefined) state.workNotes = parsed.workNotes;
-                    if (parsed.activationConfig) state.activationConfig = parsed.activationConfig;
-                    if (parsed.sections) state.sections = parsed.sections;
-                    state.salesGroups = Array.isArray(parsed.salesGroups) ? parsed.salesGroups : makeDefaultSalesGroups(parsed.sections || state.sections);
-                    if (Array.isArray(parsed.salesRateConfigs)) state.salesRateConfigs = normalizeSalesRateConfigs(parsed.salesRateConfigs);
-                    if (parsed.shiftCategories) state.shiftCategories = parsed.shiftCategories;
-                if (Array.isArray(parsed.commentTemplates)) {
-                    state.commentTemplates = [...new Set(parsed.commentTemplates.filter(t=>typeof t==='string').map(t=>t.trim()).filter(Boolean))];
-                    editCommentTemplate();
-                    renderCommentTemplates();
-                }
-                if (Array.isArray(parsed.places)) state.places = parsed.places.map(fullTripPlace).filter(validPlace);
-                    if (parsed.schedule) {
-                        state.schedule = parsed.schedule;
-                        for (const day of Object.values(state.schedule)) {
-                            if (day?.place) day.place = fullTripPlace(day.place);
-                        }
-                    }
-                    if (parsed.daysData) state.daysData = parsed.daysData;
-                    if (parsed.dayAssigned) state.dayAssigned = parsed.dayAssigned;
-                    if (parsed.taxRate !== undefined) state.taxRate = parsed.taxRate;
-                    if (parsed.fuelSettings) state.fuelSettings = parsed.fuelSettings;
-                    if (parsed.darkMode !== undefined) state.darkMode = parsed.darkMode;
-                    if (parsed.dailyPlans) state.dailyPlans = parsed.dailyPlans;
-                    if (parsed.monthPlanHistory) state.monthPlanHistory = parsed.monthPlanHistory;
-                } catch (e) {
-                    console.error("Ошибка загрузки", e);
-                }
+            try {
+                lastStoredText = localStorage.getItem(STORAGE_KEY);
+                if (lastStoredText !== null) state = readStoredState(lastStoredText);
+            } catch (e) {
+                storageLocked = true;
+                alert('Не удалось прочитать данные AlfaCalc. Запись отключена, чтобы сохранить прежние данные. Не очищай память браузера. Обнови страницу.');
             }
 
             if (!state.activationConfig) {
                 state.activationConfig = { title: "Актив(пин-код)", enabled: true };
             }
 
-            removeStoredCustomerPersonalData();
+            const removedPrivateFields = stripCustomerPersonalDataFromState();
             rebuildItemIndex();
             applyThemeUI();
 
@@ -2063,7 +2060,7 @@
             loadActiveDayToUI();
             renderAll();
             renderDynamicMeetingForms();
-            saveState(true);
+            if (removedPrivateFields) saveState(true);
 
             setTimeout(() => {
                 const splash = document.getElementById('splash-screen');
@@ -2078,16 +2075,28 @@
             if (wrap) wrap.style.display = state.activationConfig.enabled ? 'flex' : 'none';
         }
 
-        function saveState(immediate = false) {
-            stripCustomerPersonalDataFromState();
-            if (immediate) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                return;
+        function saveState() {
+            if (storageLocked) {
+                showToast('Данные не сохранены. Обнови страницу.');
+                return false;
             }
-            if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            }, 250);
+            stripCustomerPersonalDataFromState();
+            try {
+                if (localStorage.getItem(STORAGE_KEY) !== lastStoredText) {
+                    storageLocked = true;
+                    alert('Данные изменились в другой вкладке. Последнее изменение не записано. Обнови страницу, чтобы увидеть актуальные данные.');
+                    return false;
+                }
+                const next = JSON.stringify(state);
+                if (next !== lastStoredText) localStorage.setItem(STORAGE_KEY, next);
+                lastStoredText = next;
+                warnedAboutStorage = false;
+                return true;
+            } catch (error) {
+                if (!warnedAboutStorage) alert('Изменения не сохранены. До закрытия страницы скачай все данные в разделе «Настройки → Данные» и проверь свободное место.');
+                warnedAboutStorage = true;
+                return false;
+            }
         }
 
         function toggleTheme() {
@@ -2395,7 +2404,9 @@
         function loadActiveDayToUI() {
             const dayData = getActiveDayData();
             document.getElementById('fuel-km-input').value = dayData.fuel.km || '';
-            calculateFuel(false);
+            // Display the recorded cost without repricing a saved day on startup.
+            document.getElementById('fuel-liters-val').innerText = (dayData.fuel.liters || 0) + ' л';
+            document.getElementById('fuel-cost-val').innerText = (dayData.fuel.cost || 0) + ' ₽';
             
             const isToday = currentActiveDateKey === getFormattedDate(new Date());
             document.getElementById('profit-box-label').innerText = isToday ? "Заработано за сегодня" : `Заработано за ${formatDateDisplay(currentActiveDateKey)}`;
@@ -2758,7 +2769,12 @@
             dayData.meetings.push(newMeeting);
 
             applyMeetingSync(newMeeting, true);
-            saveState();
+            if (!saveState()) {
+                dayData.meetings.pop();
+                applyMeetingSync(newMeeting, false);
+                delete volatileClientInfo[newMeeting.id];
+                return;
+            }
             renderAll();
 
             copyToClipboard(singleReportText.trim());
