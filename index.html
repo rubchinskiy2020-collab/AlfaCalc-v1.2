@@ -1379,7 +1379,7 @@
                         <div id="cross-rate-bases" style="display:grid; gap:5px; margin-top:5px;"></div>
                     </div>
                     <label style="font-size:12px; font-weight:700;">Минимальный процент выполнения
-                        <input id="cross-rate-min-percent" type="number" min="0" step="0.1" class="input-text" style="margin-top:4px;" placeholder="Например, 60%">
+                        <input id="cross-rate-min-percent" type="number" min="0" step="0.1" class="input-text" style="margin-top:4px;" placeholder="Например, 60%"><span class="np-hint">Положительный минимум включает показатель в месячный депрем. Без минимума он останется только в отчёте.</span>
                     </label>
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:13px; padding:13px; border-radius:12px; background:var(--alfa-bg); border:1px solid var(--alfa-border);">
@@ -1516,12 +1516,11 @@
     <div class="simple-card-box np-box">
         <strong>Депрем за месяц</strong>
         <div class="np-hint" id="pen-period"></div>
-        <button class="np-link" onclick="npEl('pen-file').click()">Загрузить правила из JSON</button>
+        <button class="np-link" onclick="npEl('pen-file').click()">Загрузить шкалу из JSON</button>
         <input hidden type="file" id="pen-file" accept=".json,application/json" onchange="importPenalty(this)">
-        <div class="np-hint">Проценты считаются по базе из «Продажи → Процент кросс-продаж». Цели в штуках учитывают все успешные встречи. Дневной ориентир на вычет не влияет.</div>
+        <div class="np-hint">Список обновляется из «Продажи → Процент кросс-продаж». Учитываются показатели с целью больше нуля. Здесь меняется только шкала вычетов.</div>
+        <div id="pen-goals" style="white-space:pre-line;overflow-wrap:anywhere;line-height:1.7"></div>
     </div>
-    <div id="pen-goals"></div>
-    <button class="np-link" style="width:100%;margin-bottom:10px" onclick="penChange('goals')">＋ Добавить показатель</button>
     <div class="simple-card-box np-box">
         <strong>Шкала за невыполненные цели</strong>
         <div class="np-hint">Берётся ставка самого высокого достигнутого порога. Ниже первого порога вычета нет.</div>
@@ -3149,6 +3148,8 @@
             const minPercent = minRaw === '' ? null : Number(minRaw);
             if (minPercent !== null && (!Number.isFinite(minPercent) || minPercent < 0)) return showToast('Минимальный процент должен быть не меньше нуля');
             if (!Array.isArray(state.salesRateConfigs)) state.salesRateConfigs = [];
+            if (editingCrossRateConfigId && state.salesRateConfigs.some(c=>c.id!==editingCrossRateConfigId && c.crossKey===crossKey))
+                return showToast('Этот продукт уже есть в списке. Измени его показатель.');
             let config = state.salesRateConfigs.find(item => item.id === editingCrossRateConfigId) || state.salesRateConfigs.find(item => item.crossKey === crossKey);
             if (config) {
                 config.crossKey = crossKey;
@@ -3210,7 +3211,7 @@
                 const baseCount = baseProductKeys.reduce((total, key) => total + (issuedCounts[key] || 0), 0);
                 const percent = baseCount ? `${((crossCount / baseCount) * 100).toFixed(1)}%` : '—';
                 const hasMinimum = Number.isFinite(Number(config.minPercent)) && config.minPercent != null;
-                const minimumMet = hasMinimum && baseCount > 0 && (crossCount / baseCount) * 100 >= Number(config.minPercent);
+                const minimumMet = hasMinimum && baseCount > 0 && crossCount * 100 / baseCount >= Number(config.minPercent);
                 const minimumLabel = hasMinimum
                     ? `<span style="color:${minimumMet ? 'var(--alfa-green)' : 'var(--alfa-red)'}; font-weight:700;"> · минимум ${Number(config.minPercent)}% · ${baseCount ? (minimumMet ? 'выполнен' : 'не выполнен') : 'нет продаж базы'}</span>`
                     : '';
@@ -3373,7 +3374,12 @@
         function rulesFor(month) {
             const versions = state.penaltyRules || {};
             const key = Object.keys(versions).filter(k=>k<=month).sort().pop();
-            return key ? versions[key] : {goals:[], steps:[], zero:null};
+            const scale=key ? versions[key] : {steps:[2,3,4,5].map(from=>({from,rate:(from-1)*5})),zero:20};
+            const goals=state.salesRateConfigs.filter(c=>Number(c.minPercent)>0).map(c=>({
+                key:c.crossKey,name:state.sections.sec_cross?.items?.[c.crossKey]?.name||'Удалённый продукт',
+                target:Number(c.minPercent),unit:'%',baseValues:c.baseValues
+            }));
+            return {steps:scale.steps,zero:scale.zero,goals};
         }
         function penaltyResult(month, gross, rules=rulesFor(month)) {
             const meetings=[];
@@ -3389,34 +3395,30 @@
                 if(!item) error='Выбери продукт';
                 else if(!meetings.length) error='Нет успешных встреч';
                 else if(used.has(g.key)) error='Продукт указан дважды';
-                else if(g.unit==='%' && item) {
-                    const config=state.salesRateConfigs.find(c=>c.crossKey===g.key);
-                    const sources=(config?.baseValues||[]).map(getCrossRateBase);
+                else {
+                    const sources=g.baseValues.map(getCrossRateBase);
                     const keys=new Set(sources.flatMap(b=>b.productKeys));
-                    if(!keys.size || sources.some(b=>!b.productKeys.length)) error='Настрой базу в «Процент кросс-продаж»';
+                    if(!keys.size) error='Настрой базу в «Процент кросс-продаж»';
                     base=meetings.filter(m=>keys.has(m.productKey));
                     if(!error && !base.length) error='Нет выдач по базе';
                 }
                 used.add(g.key);
-                if(!error && item.mode==='multi' && !g.stage && !item.subitems?.some(s=>getCrossSubitemRules(item,s).inSales)) error='Выбери этап продажи';
-                if(!error && g.stage && (item.mode!=='multi'||!item.subitems?.includes(g.stage))) error='Проверь этап';
+                if(!error && item.mode==='multi' && !item.subitems?.some(s=>getCrossSubitemRules(item,s).inSales)) error='Выбери этап продажи';
                 const title=g.name||item?.name||'Показатель';
                 if(error) {blocked=true;rows.push(title+' · '+error);continue;}
-                const n=base.filter(m=>g.stage ? m.multiCross?.[g.key]?.[g.stage] :
-                    item.mode==='multi'?isCrossStageConfigured(m,g.key,'inSales'):m.checkedItems?.includes(g.key)).length;
-                const percent=g.unit==='%';
-                const met=percent ? n*10000>=Math.round(g.target*100)*base.length : n>=g.target;
+                const n=base.filter(m=>item.mode==='multi'?isCrossStageConfigured(m,g.key,'inSales'):m.checkedItems?.includes(g.key)).length;
+                const actual=n*100/base.length;
+                const met=actual>=g.target;
                 if(!met) missing++;
                 if(!n) zero=true;
-                const value=percent ? (n*100/base.length).toLocaleString('ru-RU',{maximumFractionDigits:2})+'% ('+n+'/'+base.length+')' : n+' шт.';
-                rows.push((met?'✓ ':'✗ ')+title+' · '+value+' / план '+g.target+g.unit+(g.note?'\nОриентир: '+g.note:''));
+                rows.push((met?'✓ ':'✗ ')+title+' · '+actual.toLocaleString('ru-RU',{maximumFractionDigits:2})+'% ('+n+'/'+base.length+') / план '+g.target+'%');
             }
             const override=zero && rules.zero!==null;
             // A confirmed zero determines the rate even if other metrics lack a base.
             if (override && meetings.length) blocked=false;
             const tier=rules.steps.filter(s=>missing>=s.from).sort((a,b)=>b.from-a.from)[0];
             const rate=blocked?0:override?rules.zero:tier?.rate||0;
-            const reason=!rules.goals.length?'Добавь показатели в настройках':blocked?'Расчёт приостановлен. Проверь показатели ниже.':
+            const reason=!rules.goals.length?'Задай цели в «Продажи → Процент кросс-продаж»':blocked?'Расчёт приостановлен. Проверь показатели ниже.':
                 override?'Есть нулевой показатель. Применяется только ставка за ноль.':'Не выполнено: '+missing+' из '+rules.goals.length;
             return {blocked,rate,rows,reason,amount:Math.round(Math.max(0,gross)*rate/100)};
         }
@@ -3440,29 +3442,16 @@
         let penDraft, penChanged=false, penPeriod;
         function startPenaltyEdit() {
             penPeriod=penMonth();
-            penDraft=JSON.parse(JSON.stringify(rulesFor(penPeriod)));
+            const {steps,zero}=rulesFor(penPeriod);
+            penDraft={steps:steps.map(s=>({...s})),zero};
             penChanged=false;
             renderPenaltyEditor();
         }
-        function penOptions(options,value) {
-            return options.map(([key,label])=>'<option value="'+escapeSalesGroupText(key)+'" '+(key===value?'selected':'')+'>'+escapeSalesGroupText(label)+'</option>').join('');
-        }
         function renderPenaltyEditor() {
-            const items=state.sections.sec_cross?.items||{};
             const esc=escapeSalesGroupText;
-            npEl('pen-period').textContent='Правила с '+penPeriod.split('-').reverse().join('.')+' до следующего изменения. Месяц выбирается в графике.';
-            npEl('pen-goals').innerHTML=penDraft.goals.map((g,i)=>{
-                const item=items[g.key];
-                const stages=item?.mode==='multi' ? item.subitems||[] : [];
-                return `<div class="simple-card-box np-box" data-goal="${i}">
-                    <div class="np-line"><strong style="flex:1">${esc(g.name||'Показатель '+(i+1))}</strong><button type="button" class="np-link" onclick="penChange('goals',${i})">Удалить</button></div>
-                    <label>Кросс-продукт<select class="input-text" data-field="key">${penOptions([['','Выбери продукт'],...Object.entries(items).map(([k,v])=>[k,v.name])],g.key)}</select></label>
-                    ${stages.length?`<label>Зачёт продажи<select class="input-text" data-field="stage">${penOptions([['','По настройкам «В продажи»'],...stages.map(s=>[s,s])],g.stage)}</select></label>`:''}
-                    <div class="np-line"><label>Цель за месяц<input class="input-text" type="number" step="0.01" min="0.01" required data-field="target" value="${esc(g.target??'')}"></label>
-                    <label>Единица<select class="input-text" data-field="unit">${penOptions([['%','Проценты'],[' шт.','Штуки']],g.unit)}</select></label></div>
-                    <label>Ориентир на день<input class="input-text" data-field="note" value="${esc(g.note||'')}" placeholder="Необязательно"></label>
-                </div>`;
-            }).join('');
+            npEl('pen-period').textContent='Шкала с '+penPeriod.split('-').reverse().join('.')+'. Цели и базы берутся из текущих настроек продаж.';
+            const {goals}=rulesFor(penPeriod);
+            npEl('pen-goals').textContent=goals.map(g=>g.name+' · '+g.target+g.unit).join('\n')||'Пока нет показателей с целью.';
             npEl('pen-steps').innerHTML=penDraft.steps.map((s,i)=>`<div class="np-line" data-step="${i}">
                 <label>От скольких целей<input class="input-text" type="number" min="1" step="1" required data-field="from" value="${esc(s.from)}"></label>
                 <label>Вычет, %<input class="input-text" type="number" min="0" max="100" step="0.01" required data-field="rate" value="${esc(s.rate)}"></label>
@@ -3474,29 +3463,20 @@
             penChanged=true;
             const value=el.type==='number'?(el.value===''?null:el.valueAsNumber):el.value;
             if(el.id==='pen-zero') {penDraft.zero=value;return;}
-            const row=el.closest('[data-goal],[data-step]');
-            if(!row)return;
-            const target=row.dataset.goal!==undefined?penDraft.goals[row.dataset.goal]:penDraft.steps[row.dataset.step];
-            target[el.dataset.field]=value;
-            if(el.dataset.field==='key') {
-                target.stage='';
-                target.name=state.sections.sec_cross?.items?.[value]?.name||'';
-                renderPenaltyEditor();
-            }
+            const row=el.closest('[data-step]');
+            if(row) penDraft.steps[row.dataset.step][el.dataset.field]=value;
         }
         function penChange(list,index) {
             penChanged=true;
             if(index!==undefined) penDraft[list].splice(index,1);
-            else if(list==='goals') penDraft.goals.push({name:'',key:'',stage:'',target:1,unit:'%',note:''});
             else penDraft.steps.push({from:Math.max(0,...penDraft.steps.map(s=>s.from))+1,rate:0});
             renderPenaltyEditor();
         }
         function commitPenalty() {
             if(!penChanged) return true;
             const fail=msg=>{switchSettingsTab('pen');alert(msg);return false;};
-            const {steps,goals,zero}=penDraft;
+            const {steps,zero}=penDraft;
             const validRate=n=>Number.isFinite(n)&&n>=0&&n<=100;
-            if(goals.some(g=>!Number.isFinite(g.target)||g.target<=0||(g.unit==='%'?g.target>100:!Number.isInteger(g.target)))) return fail('Укажи цель больше нуля. Процент — до 100, штуки — целым числом.');
             if(steps.some(s=>!Number.isInteger(s.from)||s.from<1||!validRate(s.rate))||new Set(steps.map(s=>s.from)).size!==steps.length || (zero!==null&&!validRate(zero))) return fail('Проверь шкалу. Пороги должны быть разными целыми числами от 1, ставки — от 0 до 100%.');
             state.penaltyRules??={};
             state.penaltyRules[penPeriod]=JSON.parse(JSON.stringify(penDraft));
@@ -3508,20 +3488,12 @@
             if(!file)return;
             try {
                 const p=JSON.parse(await file.text());
-                if(p.format!=='AlfaCalc-penalty-1'||!Array.isArray(p.goals)||!Array.isArray(p.steps)) throw Error();
-                const items=Object.entries(state.sections.sec_cross?.items||{});
-                const clean=x=>String(x).trim().toLowerCase();
-                const goals=p.goals.map(g=>{
-                    const matches=items.filter(([,v])=>g.aliases.map(clean).includes(clean(v.name)));
-                    const [key,item]=matches.length===1?matches[0]:['',null];
-                    return {name:String(g.name),key,target:Number(g.target),unit:g.unit==='%'?'%':' шт.',note:String(g.note||''),
-                        stage:item?.subitems?.find(s=>clean(s)===clean(g.stage||''))||''};
-                });
-                if(penDraft.goals.length && !confirm('Заменить текущие правила депрема? Остальные настройки останутся.'))return;
-                penDraft={goals,steps:p.steps.map(s=>({from:Number(s.from),rate:Number(s.rate)})),zero:p.zero==null?null:Number(p.zero)};
+                if(p.format!=='AlfaCalc-penalty-1'||!Array.isArray(p.steps)) throw Error();
+                if(!confirm('Заменить шкалу вычетов? Показатели и цели в продажах не изменятся.'))return;
+                penDraft={steps:p.steps.map(s=>({from:Number(s.from),rate:Number(s.rate)})),zero:p.zero==null?null:Number(p.zero)};
                 penChanged=true;
                 renderPenaltyEditor();
-                showToast('Проверь выбранные кросс-продукты');
+                showToast('Шкала загружена');
             } catch {alert('Выбери JSON с правилами депрема.');}
             finally {fileInput.value='';}
         }
