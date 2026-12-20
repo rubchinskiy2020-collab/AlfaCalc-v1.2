@@ -1223,10 +1223,6 @@
 
     <!-- ВКЛАДКА 1: КАЛЬКУЛЯТОР -->
     <div id="tab-calc" class="container">
-            <div id="setup-v12" class="simple-card-box" hidden><h4>Настройка AlfaCalc</h4>
-            <p style="font-size:14px;margin-bottom:10px">Загрузи свой JSON с настройками или добавь продукты вручную.</p>
-            <button class="btn-primary" onclick="document.getElementById('backup-file-input').click()">Загрузить настройки из файла</button>
-            <button class="np-link" style="width:100%;margin-top:8px" onclick="openSettings()">Настроить вручную</button></div>
 
 
         <div class="date-navigator">
@@ -2452,7 +2448,6 @@
         }
 
         function renderAll() {
-            document.getElementById('setup-v12').hidden = Object.keys(state.sections.sec_main?.items || {}).length > 0;
             const dayData = getActiveDayData();
             const issuedCounts = {};
             let totalProfit = dayData.extraIncome || 0;
