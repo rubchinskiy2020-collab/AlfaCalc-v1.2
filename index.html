@@ -1165,6 +1165,13 @@
 #pen-steps .np-line{align-items:end;display:grid;grid-template-columns:1fr 1fr auto}
 #pen-goals .np-line label{min-width:100px}
 #pen-goals strong{overflow-wrap:anywhere}
+#mileage-dialog{margin:auto;width:min(360px,92vw);max-height:85dvh;border:1px solid var(--alfa-border);border-radius:20px;padding:20px;background:var(--alfa-card);color:var(--alfa-text)}
+#mileage-dialog::backdrop{background:rgba(0,0,0,.55)}
+#mileage-dialog form{display:grid;gap:12px}
+#mileage-dialog input{margin-top:6px;font-size:17px}
+#mileage-dialog label{font-size:14px;font-weight:600}
+#mileage-status{font-size:13px;color:var(--alfa-muted)}
+#mileage-dialog button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -1674,6 +1681,17 @@
         </div>
     </div>
 
+    <dialog id="mileage-dialog" aria-labelledby="mileage-title">
+        <form onsubmit="event.preventDefault();saveReportMileage()">
+            <h3 id="mileage-title">Заполните километраж</h3>
+            <div id="mileage-status" role="status"></div>
+            <label>Общий пробег за день, км
+                <input class="input-text" id="report-km" type="number" step="any" min="0" inputmode="decimal" placeholder="Например, 125" required autofocus>
+            </label>
+            <button type="submit" class="btn-primary" id="mileage-save">Сохранить в расход бензина</button>
+            <button type="button" class="np-link" id="mileage-skip" onclick="document.getElementById('mileage-dialog').close()">Пропустить</button>
+        </form>
+    </dialog>
     <div class="toast" id="toast-msg">Отчет скопирован!</div>
 
     <script>
@@ -1991,7 +2009,7 @@
         }
 
         function purgeCustomerPersonalData() {
-            volatileClientInfo = Object.create(null);
+            for (const meeting of getActiveDayData().meetings) delete volatileClientInfo[meeting.id];
             const input = document.getElementById('client-info');
             if (input) input.value = '';
             stripCustomerPersonalDataFromState();
@@ -3306,12 +3324,53 @@
             showToast('Полный отчет по продажам скопирован!');
         }
 
-        function copyDayReport() {
-            const hasPersonalDataToCopy = Object.values(volatileClientInfo).some(Boolean);
+        function saveReportMileage() {
+            const dialog = document.getElementById('mileage-dialog');
+            const km = document.getElementById('report-km').valueAsNumber;
+            if (dialog.dataset.day !== currentActiveDateKey || !Number.isFinite(km) || km < 0 || document.getElementById('mileage-save').disabled) return;
+            document.getElementById('fuel-km-input').value = String(km);
+            calculateFuel(false);
+            const day = state.schedule[currentActiveDateKey];
+            if (day && !day.cleared && !day.manualProfit) day.profit = Math.max(0,currentCalculatedTodayProfit-getActiveDayData().fuel.cost);
+            if (saveState(true) === false) return;
+            dialog.close();
+            showToast('Пробег сохранён · ' + km.toLocaleString('ru-RU') + ' км');
+        }
+
+        async function copyDayReport() {
+            const dialog = document.getElementById('mileage-dialog');
+            if (dialog.open) return;
+            const hasPersonalDataToCopy = getActiveDayData().meetings.some(m=>volatileClientInfo[m.id]);
             if (hasPersonalDataToCopy && !confirm("В отчет будут скопированы ФИО и телефоны. После копирования они удалятся из приложения, и повторно скопировать их будет невозможно. Продолжить?")) return;
 
             const text = buildNewFormatDayReport(lastIssuedCounts, false, false);
-            copyToClipboard(text);
+            const input = document.getElementById('report-km');
+            const status = document.getElementById('mileage-status');
+            const save = document.getElementById('mileage-save');
+            const skip = document.getElementById('mileage-skip');
+            dialog.dataset.day = currentActiveDateKey;
+            input.value = getActiveDayData().fuel.km || '';
+            status.textContent = 'Копирование отчёта…';
+            save.disabled = skip.disabled = true;
+            dialog.oncancel = e=>{if(save.disabled)e.preventDefault();};
+            dialog.showModal();
+            let copied = false;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                }
+            } catch {}
+            if (!copied) {
+                try { copied = fallbackCopy(text, dialog); } catch {}
+            }
+            save.disabled = skip.disabled = false;
+            if (!copied) {
+                dialog.close();
+                alert('Не удалось скопировать отчёт. Данные не удалены. Попробуй ещё раз.');
+                return;
+            }
+            status.textContent = 'Отчёт за ' + formatDateDisplay(currentActiveDateKey) + ' скопирован.';
             purgeCustomerPersonalData();
 
             const dayData = getActiveDayData();
@@ -3327,7 +3386,7 @@
                 }
             }
             saveState(true);
-            showToast("Отчет скопирован!");
+            if (input.value) input.select();
         }
 
                 const npEl = id => document.getElementById(id);
@@ -4598,15 +4657,16 @@
             }
         }
 
-        function fallbackCopy(text) {
+        function fallbackCopy(text, parent=document.body) {
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
+            parent.appendChild(ta);
+            try {
+                ta.select();
+                return document.execCommand('copy');
+            } finally { ta.remove(); }
         }
 
         function showToast(msg) {
