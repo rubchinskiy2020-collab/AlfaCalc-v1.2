@@ -44,95 +44,17 @@
         }
 
         #splash-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: #FFFFFF;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            transition: opacity 0.4s ease, visibility 0.4s;
-            will-change: opacity, visibility;
+            position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+            background:#19191b;color:#fafafa;pointer-events:none;
+            animation:launchExit .3s 1.4s ease-in-out forwards;
         }
-
-        body.dark-mode #splash-screen { background: #0E1217; }
-        #splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-
-        .splash-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .splash-logo-box {
-            position: relative;
-            margin-bottom: 14px;
-            animation: splashPulse 2s infinite ease-in-out;
-        }
-
-        .splash-icon {
-            font-size: 56px;
-            filter: drop-shadow(0 6px 16px rgba(239, 49, 36, 0.25));
-        }
-
-        .splash-title {
-            font-size: 32px;
-            font-weight: 900;
-            color: #0B0F14;
-            letter-spacing: -1px;
-            opacity: 0;
-            transform: translateY(15px);
-            animation: splashFadeUp 0.8s 0.2s forwards cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        body.dark-mode .splash-title { color: #FFFFFF; }
-        .splash-title span { color: var(--alfa-red); }
-
-        .splash-subtitle {
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: #8C95A3;
-            margin-top: 6px;
-            opacity: 0;
-            transform: translateY(10px);
-            animation: splashFadeUp 0.8s 0.5s forwards cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .splash-loader {
-            width: 52px;
-            height: 3px;
-            background: rgba(0, 0, 0, 0.08);
-            border-radius: 4px;
-            margin-top: 28px;
-            overflow: hidden;
-            position: relative;
-            opacity: 0;
-            animation: splashFadeUp 0.5s 0.6s forwards;
-        }
-
-        body.dark-mode .splash-loader { background: rgba(255, 255, 255, 0.15); }
-
-        .splash-loader::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: var(--alfa-red);
-            animation: splashLoading 1.2s infinite ease-in-out;
-        }
-
-        @keyframes splashFadeUp { to { opacity: 1; transform: translateY(0); } }
-        @keyframes splashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-        @keyframes splashLoading { 0% { left: -100%; } 50% { left: 30%; } 100% { left: 100%; } }
+        .splash-content{display:grid;justify-items:center;gap:8px}
+        .splash-title{font-size:38px;font-weight:700;letter-spacing:-1.3px;animation:launchName .45s ease-out both}
+        .splash-title span{color:#ff424b}
+        .splash-credit{font-size:15px;font-weight:400;color:#cccbd0;animation:launchName .5s .35s ease-out both}
+        @keyframes launchName{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        @keyframes launchExit{to{opacity:0;visibility:hidden}}
+        @media(prefers-reduced-motion:reduce){#splash-screen{display:none}}
 
         body {
             background-color: var(--alfa-bg);
@@ -1172,18 +1094,100 @@
 #mileage-dialog label{font-size:14px;font-weight:600}
 #mileage-status{font-size:13px;color:var(--alfa-muted)}
 #mileage-dialog button:disabled{opacity:.5}
+
+:root{--alfa-bg:#f3f5f9;--alfa-border:#dfe4ec;--alfa-muted:#607087;--alfa-black:#121e33;--alfa-text:#192942;--alfa-green:#087d58;--accent:#175ae6;--tint:#eaf1ff}
+body.dark-mode{--accent:#91baff;--tint:#243650;--alfa-muted:#acb9cc;--alfa-green:#37c595}
+body{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;box-shadow:none}
+.logo-title,.header-actions{display:flex;align-items:center;gap:6px}
+.logo-title h1{font-size:21px;letter-spacing:-1px}
+.logo-title h1 span{color:var(--accent)}
+.logo-title .subtitle{color:var(--accent);background:var(--tint);padding:3px 7px;border-radius:20px;font-weight:650}
+header .btn-icon{border:none;background:none;border-radius:50%;width:40px;height:40px}
+.btn-icon:hover,.btn-icon[aria-expanded=true]{background:var(--tint);color:var(--accent)}
+.date-navigator{background:none;border:none;padding:0 3px}
+.date-target{min-height:29px;font-size:18px;letter-spacing:-.4px}
+.btn-date-today{min-height:19px;font-size:12px;padding-bottom:0}
+.btn-date-nav{background:var(--alfa-card);border-radius:50%;border:1px solid var(--alfa-border)}
+.card,.modal-content,dialog{border:1px solid var(--alfa-border);border-radius:21px;box-shadow:0 3px 10px #0f244306}
+.card{margin-bottom:14px;padding:18px}
+.card-title{font-size:18px;letter-spacing:-.45px}
+.card.daily-summary-card{position:relative;isolation:isolate;padding:0;border:0;background:radial-gradient(ellipse at 105% 30%,#398fe8,transparent 58%),linear-gradient(115deg,#10224c,#164ccc);box-shadow:0 6px 16px #163c881c}
+.wave{position:absolute;right:0;top:0;width:63%;height:100%;opacity:.49;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent,black)}
+.summary-heading{justify-content:flex-start;padding:19px 20px 0}
+.summary-heading .label,.summary-potential .label{text-transform:none;font-size:14px;letter-spacing:0;font-weight:500}
+#today-profit{text-align:left;padding-left:20px;font-size:36px;font-weight:680;letter-spacing:-1px}
+.daily-summary-card>.btn-extra-income{background:#ffffff1a;border:1px solid #ffffff36;border-radius:32px;color:white;margin:10px 20px 17px;padding:8px 13px;font-size:13px;font-weight:550}
+.summary-potential{background:#071d453d;padding:12px 20px}
+.status-tabs{border-radius:14px}
+.status-tabs .tab-btn{border-radius:11px;min-height:39px;padding:8px 3px}
+.tab-btn.active.success{color:var(--accent)}
+.form-group>label{font-size:14px;text-transform:none;font-weight:550;letter-spacing:0;color:var(--alfa-text)}
+select,.input-text,textarea,.checkbox-item{border-radius:12px;background-color:var(--alfa-card)}
+.form-group select,.form-group .input-text{min-height:46px;font-size:16px;font-weight:400}
+input[type=checkbox]{accent-color:var(--accent)}
+.btn-primary{background:#175ae6;border-radius:14px;font-weight:600}
+.btn-primary:hover,.btn-primary:active{background:#114bc2}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bottom-nav{left:50%;transform:translateX(-50%);bottom:calc(9px + env(safe-area-inset-bottom));width:min(560px,94%);padding:6px;border:1px solid var(--alfa-border);border-radius:24px;box-shadow:0 5px 24px #10274622}
+.nav-item{padding:7px 0;font-size:11px;border-radius:18px;gap:4px}
+.nav-icon{display:flex}
+.nav-item.active{color:var(--accent);background:var(--tint)}
+@media(max-width:365px){.header-actions{gap:0}.logo-title h1{font-size:18px}.card:not(.daily-summary-card){padding:13px}.status-tabs .tab-btn{font-size:13px}}
+ 
+:root{--accent:#c63d18;--tint:#ffede5;--alfa-bg:#f5f4f1;--alfa-black:#1f201f;--alfa-text:#262623;--alfa-border:#e6e3dd;--alfa-muted:#696962}
+body.dark-mode{--accent:#ff906b;--tint:#492c23;--alfa-bg:#151514;--alfa-card:#222221;--alfa-border:#383836}
+.logo-title .subtitle{font-variant-numeric:tabular-nums}
+.logo-title h1{letter-spacing:-.8px}
+.card.daily-summary-card{background:#20201f;box-shadow:0 6px 12px #29201112;border-radius:24px}
+.letter-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,#0002 0%,#0001 38%,#000 68%);-webkit-mask-image:linear-gradient(90deg,#0002 0%,#0001 38%,#000 68%)}
+.letter-rain{bottom:var(--ledge,47px)}
+.letter-rain i{position:absolute;top:0;height:100%;font:bold var(--size)/1 Arial,sans-serif;color:#ff3746;animation:fallA var(--time) infinite;animation-delay:var(--offset)}
+.letter-rain i span{display:block;transform-origin:50% 87%;animation:tiltA var(--time) infinite;animation-delay:var(--offset)}
+@keyframes fallA{
+ 0%{transform:translate(-50%,-40px);opacity:var(--alpha);animation-timing-function:cubic-bezier(.36,.15,.7,.5)}
+ 69%{transform:translate(-50%,calc(100% - var(--size) * .92));opacity:var(--alpha);animation-timing-function:cubic-bezier(.2,.65,.45,1)}
+ 81%{transform:translate(calc(-50% + var(--hop)),calc(100% - var(--size) - var(--lift)));opacity:var(--alpha);animation-timing-function:ease-in}
+ 94%,100%{transform:translate(calc(-50% + 2 * var(--hop)),calc(100% - var(--size)));opacity:0}
+}
+@keyframes tiltA{
+ 0%{transform:rotate(var(--angle))}
+ 68%{transform:rotate(var(--land))}
+ 69%{transform:rotate(var(--land)) scale(1.09,.86)}
+ 73%{transform:rotate(var(--kick))}
+ 100%{transform:rotate(var(--end))}
+}
+@media(prefers-reduced-motion:reduce){.letter-rain{display:none}}
+
+
+#today-profit{font-size:clamp(30px,9vw,42px);font-weight:550;font-variant-numeric:tabular-nums;letter-spacing:-1.6px;width:62%;overflow-wrap:anywhere}
+.summary-heading .label{color:#f7f6f0;font-size:13px}
+.summary-potential{background:#30302e;border-color:#40403c}
+.daily-summary-card>.btn-extra-income{background:#373735;border:none;min-height:36px}
+.btn-primary{background:#242423;color:white}
+.dark-mode .btn-primary,.btn-primary:hover,.btn-primary:active{background:#bd3917}
+.status-tabs,.bottom-nav{isolation:isolate;--pos:0}
+.status-tabs{position:relative;border-radius:16px}
+.status-tabs::before,.bottom-nav::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:var(--alfa-card);box-shadow:0 1px 5px #2719001c;z-index:-1;transform:translateX(calc(var(--pos)*100%));transition:transform .32s cubic-bezier(.22,1.18,.36,1)}
+.bottom-nav::before{inset:6px auto 6px 6px;width:calc((100% - 12px)/3);background:var(--tint);box-shadow:none;border-radius:18px}
+.status-tabs .tab-btn.active,.bottom-nav .nav-item.active{background:none;box-shadow:none}
+.status-tabs .tab-btn.active.success{color:var(--alfa-green)}
+.status-tabs .tab-btn.active::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
+.status-tabs .tab-btn,.nav-item{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+button:active{scale:.97}
+button{transition:scale .16s,color .2s,background-color .2s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+button#today-profit,button#potential-profit{display:block;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;appearance:none}
+button#today-profit{padding:0 0 0 20px}
+button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
 </style>
 </head>
 <body>
 
-    <div id="splash-screen">
+    <div id="splash-screen" aria-hidden="true">
         <div class="splash-content">
-            <div class="splash-logo-box">
-                <div class="splash-icon">🅰️</div>
-            </div>
             <div class="splash-title">Alfa<span>Calc</span></div>
-            <div class="splash-subtitle">v1.2</div>
-            <div class="splash-loader"></div>
+            <div class="splash-credit">by Kosin</div>
         </div>
     </div>
 
@@ -1194,10 +1198,11 @@
                 <div class="subtitle">v1.2</div>
             </div>
             <div class="header-actions">
-                <button class="btn-icon" onclick="openNotesModal()" title="Рабочие заметки">📝</button>
-                <button class="btn-icon" id="t0-toggle-btn" onclick="toggleT0Panel()" title="Заявка Т0" aria-controls="t0-quick-panel" aria-expanded="false">⚡</button>
-                <button class="btn-icon" id="theme-toggle-btn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
-                <button class="btn-icon" onclick="openSettings()" title="Настройки">⚙️</button>
+                <button class="btn-icon" id="snakeOpen" title="Змейка" aria-label="Играть в змейку"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 5h8q4 0 5 6l1 6c0 3-3 4-5 2l-3-3h-4l-3 3c-2 2-5 1-5-2l1-6q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.2m2-2h.2"/></svg></button>
+                <button class="btn-icon" onclick="openNotesModal()" title="Рабочие заметки"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V11M10 11L19 2L22 5L13 14L9 15Z"/></svg></button>
+                <button class="btn-icon" id="t0-toggle-btn" onclick="toggleT0Panel()" title="Заявка Т0" aria-controls="t0-quick-panel" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L4 14H11L10 22L20 10H13Z"/></svg></button>
+                <button class="btn-icon" id="theme-toggle-btn" onclick="toggleTheme()" title="Сменить тему"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"/></svg></button>
+                <button class="btn-icon" onclick="openSettings()" title="Настройки"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7H6M12 7H21M3 17H12M18 17H21M6 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg></button>
                 </div>
         </div>
     </header>
@@ -1231,19 +1236,19 @@
         </div>
 
         <div class="card daily-summary-card">
-            <div class="summary-heading">
+            <div class="letter-rain" aria-hidden="true"><i style="left:4%;--size:14px;--time:7.82s;--offset:-1.56s;--alpha:0.53;--angle:14deg;--land:2deg;--kick:22deg;--end:58deg;--hop:8px;--lift:18px"><span>А</span></i><i style="left:12%;--size:22px;--time:6.65s;--offset:-3.87s;--alpha:0.68;--angle:10deg;--land:-7deg;--kick:-22deg;--end:-58deg;--hop:-6px;--lift:15px"><span>А</span></i><i style="left:21%;--size:10px;--time:8.39s;--offset:-8.09s;--alpha:0.45;--angle:-24deg;--land:4deg;--kick:-22deg;--end:-58deg;--hop:-4px;--lift:18px"><span>А</span></i><i style="left:30%;--size:17px;--time:6.53s;--offset:-2.26s;--alpha:0.58;--angle:27deg;--land:8deg;--kick:-22deg;--end:-58deg;--hop:-6px;--lift:35px"><span>А</span></i><i style="left:39%;--size:12px;--time:7.79s;--offset:-5.67s;--alpha:0.49;--angle:37deg;--land:-2deg;--kick:22deg;--end:58deg;--hop:10px;--lift:25px"><span>А</span></i><i style="left:47%;--size:25px;--time:5.67s;--offset:-0.62s;--alpha:0.73;--angle:-29deg;--land:-4deg;--kick:22deg;--end:58deg;--hop:10px;--lift:24px"><span>А</span></i><i style="left:53%;--size:11px;--time:7.88s;--offset:-3.88s;--alpha:0.47;--angle:-24deg;--land:2deg;--kick:-22deg;--end:-58deg;--hop:-4px;--lift:33px"><span>А</span></i><i style="left:58%;--size:17px;--time:6.58s;--offset:-5.75s;--alpha:0.58;--angle:-4deg;--land:-4deg;--kick:-22deg;--end:-58deg;--hop:-4px;--lift:35px"><span>А</span></i><i style="left:63%;--size:28px;--time:4.99s;--offset:-1.28s;--alpha:0.79;--angle:-34deg;--land:-3deg;--kick:22deg;--end:58deg;--hop:7px;--lift:18px"><span>А</span></i><i style="left:68%;--size:12px;--time:7.64s;--offset:-4.88s;--alpha:0.49;--angle:22deg;--land:-8deg;--kick:22deg;--end:58deg;--hop:5px;--lift:19px"><span>А</span></i><i style="left:73%;--size:19px;--time:6.37s;--offset:-0.13s;--alpha:0.62;--angle:-7deg;--land:10deg;--kick:22deg;--end:58deg;--hop:4px;--lift:16px"><span>А</span></i><i style="left:78%;--size:10px;--time:7.96s;--offset:-3.20s;--alpha:0.45;--angle:-34deg;--land:9deg;--kick:22deg;--end:58deg;--hop:9px;--lift:35px"><span>А</span></i><i style="left:83%;--size:33px;--time:4.07s;--offset:-3.19s;--alpha:0.89;--angle:9deg;--land:12deg;--kick:22deg;--end:58deg;--hop:7px;--lift:35px"><span>А</span></i><i style="left:88%;--size:13px;--time:7.14s;--offset:-1.18s;--alpha:0.51;--angle:20deg;--land:4deg;--kick:-22deg;--end:-58deg;--hop:-10px;--lift:32px"><span>А</span></i><i style="left:93%;--size:22px;--time:6.41s;--offset:-3.51s;--alpha:0.68;--angle:-19deg;--land:-7deg;--kick:-22deg;--end:-58deg;--hop:-7px;--lift:29px"><span>А</span></i><i style="left:97%;--size:10px;--time:7.92s;--offset:-7.37s;--alpha:0.45;--angle:6deg;--land:5deg;--kick:-22deg;--end:-58deg;--hop:-10px;--lift:16px"><span>А</span></i><i style="left:56%;--size:15px;--time:7.26s;--offset:-2.27s;--alpha:0.54;--angle:-18deg;--land:-14deg;--kick:22deg;--end:58deg;--hop:5px;--lift:15px"><span>А</span></i><i style="left:66%;--size:16px;--time:7.33s;--offset:-5.09s;--alpha:0.56;--angle:7deg;--land:4deg;--kick:22deg;--end:58deg;--hop:5px;--lift:27px"><span>А</span></i><i style="left:76%;--size:24px;--time:5.76s;--offset:-0.44s;--alpha:0.72;--angle:8deg;--land:-4deg;--kick:-22deg;--end:-58deg;--hop:-4px;--lift:22px"><span>А</span></i><i style="left:86%;--size:17px;--time:6.51s;--offset:-2.98s;--alpha:0.58;--angle:17deg;--land:10deg;--kick:-22deg;--end:-58deg;--hop:-4px;--lift:34px"><span>А</span></i><i style="left:95%;--size:13px;--time:7.83s;--offset:-6.58s;--alpha:0.51;--angle:22deg;--land:-11deg;--kick:-22deg;--end:-58deg;--hop:-5px;--lift:20px"><span>А</span></i></div><div class="summary-heading">
                 <div class="label" id="profit-box-label">Заработано за сегодня</div>
             </div>
-            <div class="amount" id="today-profit">0 ₽</div>
-            <button class="btn-extra-income" onclick="setExtraIncome()">➕ Доп. доход: <span id="extra-income-label">0 ₽</span></button>
+            <button type="button" class="amount" id="today-profit" onclick="toggleDayAmounts()">0 ₽</button>
+            <button class="btn-extra-income" onclick="setExtraIncome()">＋ Доп. доход · <span id="extra-income-label">0 ₽</span></button>
             <div class="summary-potential">
-                <span class="label">Потенциал на день (план)</span>
-                <span class="amount" id="potential-profit">0 ₽</span>
+                <span class="label">Потенциал на день</span>
+                <button type="button" class="amount" id="potential-profit" onclick="toggleDayAmounts()">0 ₽</button>
             </div>
         </div>
 
         <div class="card" id="meeting-result-card">
-            <div class="card-title">1. Результат встречи</div>
+            <div class="card-title">Результат встречи</div>
 
             <div class="status-tabs">
                 <button id="btn-tab-success" class="tab-btn active success" onclick="setMeetingType(true)">Успешная</button>
@@ -1253,13 +1258,13 @@
             <div class="form-group">
                 <label for="form-sel-sec_main">Основной продукт:</label>
                 <select id="form-sel-sec_main">
-                    <option value="">-- Выберите продукт --</option>
+                    <option value="">Выберите продукт</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label for="client-info">ФИО или номер телефона:</label>
-                <input type="text" id="client-info" class="input-text" placeholder="Введите для итогового отчета" autocomplete="off" autocapitalize="off">
+                <label for="client-info">ФИО/Номер телефона</label>
+                <input type="text" id="client-info" class="input-text" placeholder="Введите данные" autocomplete="off" autocapitalize="off">
             </div>
 
             <!-- БЛОК ТОЛЬКО ДЛЯ УСПЕШНОЙ ВСТРЕЧИ -->
@@ -1267,11 +1272,11 @@
                 <div style="display:flex; gap:8px; margin-bottom:12px;">
                     <label class="checkbox-item" style="flex:1; padding:8px 10px; font-size:12px;">
                         <input type="checkbox" id="check-car-meeting">
-                        <span class="checkbox-label">🚗 В авто</span>
+                        <span class="checkbox-label">В авто</span>
                     </label>
                     <label class="checkbox-item" id="activation-checkbox-wrap" style="flex:1; padding:8px 10px; font-size:12px;">
                         <input type="checkbox" id="check-activated-meeting">
-                        <span class="checkbox-label" id="check-activated-label">🔑 Актив (пин-код)</span>
+                        <span class="checkbox-label" id="check-activated-label">Актив (пин-код)</span>
                     </label>
                 </div>
 
@@ -1289,10 +1294,10 @@
                 <select id="comment-picker" hidden aria-label="Шаблон комментария" onchange="chooseComment(this.value)">
                     <option value="">-- Выберите шаблон --</option>
                 </select>
-                <textarea id="meeting-comment" rows="2" placeholder="Причина или заметка (без ФИО и телефона)"></textarea>
+                <textarea id="meeting-comment" rows="2" placeholder="Введите текст"></textarea>
             </div>
 
-            <button class="btn-primary" onclick="saveMeeting()">Сохранить и скопировать отчет встречи</button>
+            <button class="btn-primary" onclick="saveMeeting()">Сохранить и скопировать</button>
         </div>
 
         <div class="card" id="plan-section-card">
@@ -1316,7 +1321,6 @@
         <div class="card" data-panel="fuel">
             <div class="card-title">
                 <span>5. ⛽ Расход бензина</span>
-                <span style="font-size:12px; color:var(--alfa-muted); font-weight:600;">Вычитается в графике</span>
             </div>
             <div class="fuel-calc-box">
                 <div class="fuel-inputs-grid">
@@ -1467,9 +1471,9 @@
 
     <!-- НАВИГАЦИЯ -->
     <nav class="bottom-nav">
-        <button class="nav-item active" id="nav-calc" onclick="switchTab('calc')"><span class="nav-icon">🧮</span><span>Кальк</span></button>
-        <button class="nav-item" id="nav-sales" onclick="switchTab('sales')"><span class="nav-icon">📊</span><span>Продажи</span></button>
-        <button class="nav-item" id="nav-schedule" onclick="switchTab('schedule')"><span class="nav-icon">📅</span><span>График</span></button>
+        <button class="nav-item active" id="nav-calc" onclick="switchTab('calc')"><span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H18Q20 2 20 4V20Q20 22 18 22H6Q4 22 4 20V4Q4 2 6 2M8 7H16M8 12h.2M12 12h.2M16 12h.2M8 17h.2M12 17h.2M16 17h.2"/></svg></span><span>Калькулятор</span></button>
+        <button class="nav-item" id="nav-sales" onclick="switchTab('sales')"><span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M12 20V4M20 20V9"/></svg></span><span>Продажи</span></button>
+        <button class="nav-item" id="nav-schedule" onclick="switchTab('schedule')"><span class="nav-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5M8 3V7M16 3V7M3 10H21M8 15H11"/></svg></span><span>График</span></button>
     </nav>
 
     <!-- МОДАЛКА УПРАВЛЕНИЯ ДНЕМ -->
@@ -1735,6 +1739,22 @@
         let selectedDayKey = null;
         let toastTimeout = null;
         let lastStoredText = null;
+        let hideDayAmounts = false, dayAmounts = [0,0];
+        try { hideDayAmounts = localStorage.getItem(STORAGE_KEY + ':hideDayAmounts') === '1'; } catch {}
+        function renderDayAmounts(earned, potential) {
+            dayAmounts = [earned, potential];
+            ['today-profit','potential-profit'].forEach((id,i)=>{
+                const button = document.getElementById(id);
+                const value = hideDayAmounts ? '*******' : dayAmounts[i].toLocaleString('ru-RU') + ' ₽';
+                button.innerText = value;
+                button.setAttribute('aria-label', (i ? 'Потенциал' : 'Заработок') + (hideDayAmounts ? '. Показать суммы' : ' ' + value + '. Скрыть суммы'));
+            });
+        }
+        function toggleDayAmounts(){
+            hideDayAmounts = !hideDayAmounts;
+            renderDayAmounts(...dayAmounts);
+            try { localStorage.setItem(STORAGE_KEY + ':hideDayAmounts',hideDayAmounts?'1':'0'); } catch {}
+        }
         let storageLocked = false;
         let warnedAboutStorage = false;
         let currentCalculatedTodayProfit = 0;
@@ -2045,6 +2065,7 @@
             try {
                 lastStoredText = localStorage.getItem(STORAGE_KEY);
                 if (lastStoredText !== null) state = readStoredState(lastStoredText);
+
             } catch (e) {
                 storageLocked = true;
                 alert('Не удалось прочитать данные AlfaCalc. Запись отключена, чтобы сохранить прежние данные. Не очищай память браузера. Обнови страницу.');
@@ -2077,16 +2098,13 @@
             renderDynamicMeetingForms();
             if (removedPrivateFields) saveState(true);
 
-            setTimeout(() => {
-                const splash = document.getElementById('splash-screen');
-                if (splash) splash.classList.add('hide');
-            }, 500);
+
         }
 
         function updateActivationLabel() {
             const lbl = document.getElementById('check-activated-label');
             const wrap = document.getElementById('activation-checkbox-wrap');
-            if (lbl) lbl.innerText = `🔑 ${state.activationConfig.title || 'Актив(пин-код)'}`;
+            if (lbl) lbl.innerText = `${state.activationConfig.title || 'Актив(пин-код)'}`;
             if (wrap) wrap.style.display = state.activationConfig.enabled ? 'flex' : 'none';
         }
 
@@ -2123,10 +2141,10 @@
         function applyThemeUI() {
             if (state.darkMode) {
                 document.body.classList.add('dark-mode');
-                document.getElementById('theme-toggle-btn').innerText = '☀️';
+                document.getElementById('theme-toggle-btn').innerHTML = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M12 2V4M12 20V22M2 12H4M20 12H22M5 5l1 1M18 18l1 1M5 19l1 -1M18 6l1 -1"/></svg>';
             } else {
                 document.body.classList.remove('dark-mode');
-                document.getElementById('theme-toggle-btn').innerText = '🌙';
+                document.getElementById('theme-toggle-btn').innerHTML = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"/></svg>';
             }
         }
 
@@ -2553,9 +2571,9 @@
 
             currentCalculatedTodayProfit = totalProfit;
 
-            document.getElementById('today-profit').innerText = totalProfit.toLocaleString('ru-RU') + " ₽";
+            renderDayAmounts(totalProfit, potentialProfit);
             document.getElementById('extra-income-label').innerText = (dayData.extraIncome || 0) + " ₽";
-            document.getElementById('potential-profit').innerText = potentialProfit.toLocaleString('ru-RU') + " ₽";
+
 
             renderPlanCounterSection();
             renderHistoryList();
@@ -2602,7 +2620,7 @@
                 }
             }
 
-            container.innerHTML = count > 0 ? html.join('') : '<div class="empty-history">Добавьте продукты или загрузите пресет ⚙️</div>';
+            container.innerHTML = count > 0 ? html.join('') : '<div class="empty-history">Пока ничего нет(</div>';
         }
 
         function renderDynamicMeetingForms() {
@@ -2614,7 +2632,7 @@
             const mainKeys = Object.keys(mainItems);
 
             const mainSelect = document.getElementById('form-sel-sec_main');
-            mainSelect.innerHTML = '<option value="">-- Выберите продукт --</option>' +
+            mainSelect.innerHTML = '<option value="">Выберите продукт</option>' +
                 mainKeys.map(k => `<option value="${k}">${mainItems[k].name}</option>`).join('');
 
             const crossItems = state.sections.sec_cross?.items || {};
@@ -2820,7 +2838,7 @@
             const dayData = getActiveDayData();
 
             if (!dayData.meetings?.length) {
-                container.innerHTML = '<div class="empty-history">Встреч за выбранный день нет</div>';
+                container.innerHTML = '<div class="empty-history">Пока ничего нет(</div>';
                 return;
             }
 
@@ -2844,10 +2862,10 @@
                     }
                 }
                 if (m.isSuccess && m.isActivated && state.activationConfig.enabled) {
-                    details.push(`🔑 ${state.activationConfig.title}`);
+                    details.push(`${state.activationConfig.title}`);
                 }
                 if (m.comment) details.push(`<i>"${escapeSalesGroupText(m.comment)}"</i>`);
-                if (m.isSuccess && m.inCar) details.push(`🚗 В авто`);
+                if (m.isSuccess && m.inCar) details.push(`В авто`);
 
                 const badgeClass = m.isSuccess ? 'badge-success' : 'badge-fail';
                 const badgeText = m.isSuccess ? 'УСПЕШНАЯ' : 'НЕУСПЕШНАЯ';
@@ -4743,5 +4761,179 @@
             loadState();
         };
     </script>
+<script>
+for(const bar of document.querySelectorAll('.status-tabs,.bottom-nav')){
+ const buttons=[...bar.querySelectorAll('button')], meeting=bar.matches('.status-tabs');
+ if(meeting){bar.setAttribute('role','radiogroup');bar.setAttribute('aria-label','Результат встречи')}
+ function sync(){
+  const index=buttons.findIndex(b=>b.classList.contains('active'));
+  bar.style.setProperty('--pos',Math.max(0,index));
+  buttons.forEach((b,i)=>{
+   b.tabIndex=i===index?0:-1;
+   if(meeting)b.setAttribute('role','radio');
+   b.setAttribute(meeting?'aria-checked':'aria-current',String(i===index));
+  });
+ }
+ const observer=new MutationObserver(sync);
+ buttons.forEach((b,i)=>{
+  observer.observe(b,{attributes:true,attributeFilter:['class']});
+  b.addEventListener('keydown',e=>{
+   const n=buttons.length,j=({ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1})[e.key];
+   if(j===undefined)return;
+   e.preventDefault();buttons[j].focus();buttons[j].click();
+  });
+ });
+ sync();
+ if(meeting){
+ let start;
+ bar.addEventListener('pointerdown',e=>{if(e.isPrimary)start=e.clientX});
+ bar.addEventListener('pointercancel',()=>start=null);
+ bar.addEventListener('pointerup',e=>{
+  if(start!=null&&Math.abs(e.clientX-start)>16){
+   const r=bar.getBoundingClientRect();
+   const target=buttons[Number(e.clientX>r.left+r.width/2)];
+   if(!target.classList.contains('active'))target.click();
+   const block=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};
+   bar.addEventListener('click',block,{capture:true,once:true});
+   setTimeout(()=>bar.removeEventListener('click',block,true),250);
+  }
+  start=null;
+ });
+ }
+}
+const amount=document.getElementById('today-profit');
+let last=amount.textContent;
+new MutationObserver(()=>{
+ if(last===amount.textContent)return;
+ last=amount.textContent;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches && amount.animate){
+ amount.getAnimations().forEach(a=>a.cancel());
+ amount.animate([{opacity:.42,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:245,easing:'ease-out'});
+ }
+}).observe(amount,{childList:true,characterData:true,subtree:true});
+</script><script>
+if ('ResizeObserver' in window) {
+ const ledge=document.querySelector('.summary-potential');
+ const rain=document.querySelector('.letter-rain');
+ new ResizeObserver(()=>rain.style.setProperty('--ledge',ledge.offsetHeight+'px')).observe(ledge);
+}
+</script><style>
+@media(max-width:395px){header .header-actions{gap:0}header .btn-icon{width:38px}.logo-title .subtitle{display:none}}
+@media(max-width:330px){header .btn-icon{width:34px}}
+#snakeGame{margin:auto;padding:16px;width:min(94vw,410px);max-height:94dvh;border:1px solid #ffffff20;background:#151817;color:white;border-radius:26px;box-shadow:0 20px 70px #0006;overscroll-behavior:contain}
+#snakeGame::backdrop{background:#080b0bcc;backdrop-filter:blur(6px)}
+#snakeGame button{border:0;cursor:pointer;font-size:16px;font-weight:650;border-radius:14px;color:white;background:#2c302f;min-height:44px}
+#snakeGame button:active{background:#46524c}
+#snakeGame .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#snakeGame h2{font-size:23px;letter-spacing:-.7px}
+#snakeGame .stats{color:#b4c3bd;font-size:14px;margin:9px 2px 14px}
+#snakeGame b{color:#96fbc2;font-size:19px;margin-left:5px;font-variant-numeric:tabular-nums}
+#snakeBoard{display:block;width:min(100%,52dvh);height:auto;margin:auto;border-radius:16px;touch-action:none;user-select:none;outline:1px solid #ffffff21}
+#snakeGame p{font-size:13px;text-align:center;color:#cad3cf;margin:12px 0}
+#snakeGame #snakePlay{flex:1;background:#92f2b9;color:#102619}
+#snakeGame .pad{display:flex;gap:6px;margin-top:10px}
+#snakeGame .pad button{flex:1;font-size:22px}
+#snakeGame .square{width:44px;font-size:21px}
+</style>
+<dialog id="snakeGame" aria-labelledby="snakeTitle">
+<div class="row"><h2 id="snakeTitle">Змейка</h2><button class="square" id="snakeClose" aria-label="Закрыть игру">×</button></div>
+<div class="row stats"><span>Счёт <b id="snakeScore">0</b></span><span>Рекорд <b id="snakeBest">0</b></span></div>
+<canvas id="snakeBoard" width="600" height="600" aria-label="Поле змейки, 20 на 20 клеток"></canvas>
+<p id="snakeHint" aria-live="polite"></p>
+<div class="row"><button id="snakePlay" autofocus>Начать</button></div>
+<div class="pad"><button aria-label="Влево">←</button><button aria-label="Вверх">↑</button><button aria-label="Вниз">↓</button><button aria-label="Вправо">→</button></div>
+</dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById('snake'+id), game=$('Game'), board=$('Board'), c=board.getContext('2d');
+const dirs=[[-1,0],[0,-1],[0,1],[1,0]], keys=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'],key='motion_snake_best_v1';
+let body,food,dir,queue,mode,timer,point,best=0;
+try{best=Number(localStorage.getItem(key))||0}catch{}
+function reset(){
+ body=[[9,10],[8,10],[7,10],[6,10],[5,10]];food=[14,10];dir=3;queue=[];setMode('ready');
+}
+function dot(x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+}
+function render(){
+ c.fillStyle='#0c100f';c.fillRect(0,0,600,600);
+ for(let y=15;y<600;y+=30)for(let x=15;x<600;x+=30)dot(x,y,1.8,'#2d3834');
+ if(food){
+ const x=food[0]*30+15,y=food[1]*30+15;
+ c.save();c.translate(x,y);c.rotate(-.16);
+ c.shadowColor='#ff203b';c.shadowBlur=10;
+ c.fillStyle='#ff1832';c.beginPath();c.roundRect(-14,-9,28,18,3);c.fill();
+ c.shadowBlur=0;c.strokeStyle='#ffb7ab';c.lineWidth=1.5;c.stroke();
+ c.fillStyle='#ffdf80';c.fillRect(-11,-5,8,6);
+ c.fillStyle='#fff';c.fillRect(-11,4,11,1.8);
+ dot(6,4,2.6,'#fff');dot(9,4,2.6,'#ffb642');c.restore();
+ }
+ c.lineWidth=23;c.lineCap='round';
+ for(let i=body.length-1;i>0;i--){
+ c.strokeStyle='hsl(355,93%,'+(61-28*i/body.length)+'%)';c.beginPath();
+ c.moveTo(body[i][0]*30+15,body[i][1]*30+15);c.lineTo(body[i-1][0]*30+15,body[i-1][1]*30+15);c.stroke();
+ }
+ const [dx,dy]=dirs[dir],x=body[0][0]*30+15,y=body[0][1]*30+15;
+ dot(x,y,14,'#ff404d');
+ for(const k of [-6,6])dot(x+dx*5+dy*k,y+dy*5-dx*k,3,'#fff');
+ $('Score').textContent=body.length-5;$('Best').textContent=best;
+}
+function setMode(m){
+ clearTimeout(timer);mode=m;point=null;
+ $('Play').textContent=({ready:'Начать',run:'Пауза',pause:'Продолжить',over:'Ещё раз',won:'Ещё раз'})[m];
+ $('Hint').textContent=({ready:'Управляй свайпами или стрелками',run:'Собирай карты и избегай стен',pause:'Игра на паузе',over:'Игра окончена · Очки — '+(body.length-5),won:'Победа! Всё поле твоё'})[m];
+ render();if(m==='run')schedule();
+}
+function schedule(){timer=setTimeout(tick,Math.max(90,215-(body.length-5)*5))}
+function tick(){
+ if(mode!=='run')return;
+ dir=queue.shift()??dir;
+ const x=body[0][0]+dirs[dir][0],y=body[0][1]+dirs[dir][1],eat=x===food[0]&&y===food[1];
+ if(x<0||y<0||x>=20||y>=20||body.some(([a,b],i)=>(eat||i<body.length-1)&&a===x&&b===y))return setMode('over');
+ body.unshift([x,y]);
+ if(!eat)body.pop();
+ else{
+ if(body.length-5>best){best=body.length-5;try{localStorage.setItem(key,String(best))}catch{}}
+ const taken=new Set(body.map(([a,b])=>a+20*b)),free=[];
+ for(let i=0;i<400;i++)if(!taken.has(i))free.push(i);
+ if(!free.length){food=null;return setMode('won')}
+ const n=free[Math.floor(Math.random()*free.length)];food=[n%20,Math.floor(n/20)];
+ }
+ render();schedule();
+}
+function toggle(){
+ if(mode==='run')return setMode('pause');
+ if(mode==='over'||mode==='won')reset();
+ setMode('run');
+}
+function turn(d){
+ if(mode==='ready')toggle();
+ if(mode!=='run'||queue.length>=2)return;
+ const last=queue[queue.length-1]??dir;
+ if(last!==d&&last+d!==3)queue.push(d);
+}
+$('Open').onclick=()=>{game.showModal();if(!mode)reset();else render()};
+$('Close').onclick=()=>game.close();
+$('Play').onclick=toggle;
+function suspend(){if(mode==='run')setMode('pause')}
+game.onclose=suspend;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+window.addEventListener('blur',suspend);
+game.addEventListener('keydown',e=>{
+ const d=keys.indexOf(e.key);
+ if(d>=0){e.preventDefault();turn(d)}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
+});
+game.querySelectorAll('.pad button').forEach((b,i)=>b.onclick=()=>turn(i));
+board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);point=[e.clientX,e.clientY]};
+board.onpointermove=e=>{
+ if(!point)return;
+ const x=e.clientX-point[0],y=e.clientY-point[1];
+ if(Math.max(Math.abs(x),Math.abs(y))<14)return;
+ turn(Math.abs(x)>Math.abs(y)?(x>0?3:0):(y>0?2:1));point=[e.clientX,e.clientY];
+};
+board.onpointerup=board.onpointercancel=()=>point=null;
+})();
+</script>
 </body>
 </html>
