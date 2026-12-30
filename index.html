@@ -1180,6 +1180,7 @@ button{transition:scale .16s,color .2s,background-color .2s}
 button#today-profit,button#potential-profit{display:block;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;appearance:none}
 button#today-profit{padding:0 0 0 20px}
 button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
+#new-stage-prices label{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;overflow-wrap:anywhere;font-size:14px;margin-top:8px}
 .stage-total{width:100%;min-width:0;height:38px;border:1px solid var(--alfa-border);border-radius:8px;background:var(--alfa-card);color:var(--alfa-text);font-size:16px;text-align:center;padding:2px;appearance:textfield}
 .stage-total:disabled{opacity:.35}
 .stage-total:invalid{border-color:var(--alfa-red)}
@@ -1584,7 +1585,8 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
 
                         <div id="cross-subitems-wrap" style="display:none;">
                             <label style="font-size:11px; font-weight:700; color:var(--alfa-muted);">Этапы через запятую (например: одобрено, выдано, транзакция):</label>
-                            <input type="text" id="simple-prod-subitems" class="input-text" placeholder="одобрено, выдано, транзакция">
+                            <input type="text" id="simple-prod-subitems" class="input-text" placeholder="выдано, транзакция" oninput="renderNewStagePrices()">
+                            <div id="new-stage-prices"></div>
                         </div>
 
                         <div style="display:flex; gap:6px; align-items:center; background:var(--alfa-card); padding:8px 10px; border-radius:10px; border:1px solid var(--alfa-border);">
@@ -1942,7 +1944,27 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             selectEl.innerHTML = options.length ? options.join('') : '<option value="">Нет основных продуктов</option>';
         }
 
+        function newStageNames(){
+            const names=document.getElementById('simple-prod-subitems').value.split(/[,/]/).map(s=>s.trim()).filter(Boolean);
+            return [...new Set(names.length?names:['выдано','транзакция'])];
+        }
+        function renderNewStagePrices(){
+            const box=document.getElementById('new-stage-prices');
+            const old=new Map([...box.querySelectorAll('input')].map(e=>[e.dataset.stage,e.value]));
+            box.replaceChildren();
+            for(const name of newStageNames()){
+                const row=document.createElement('label');
+                row.textContent=name+' · ₽';
+                const input=document.createElement('input');
+                input.type='number'; input.inputMode='numeric'; input.min='0'; input.step='1';
+                input.className='stage-total'; input.placeholder='0'; input.dataset.stage=name;
+                input.value=old.get(name)??'';
+                row.appendChild(input);box.appendChild(row);
+            }
+        }
         function toggleCustomSubitemsInput(val) {
+            document.getElementById('simple-prod-price').style.display=val==='cross_multi'?'none':'';
+            if(val==='cross_multi')renderNewStagePrices();
             const wrap = document.getElementById('cross-subitems-wrap');
             if (wrap) wrap.style.display = val === 'cross_multi' ? 'block' : 'none';
             const label = document.getElementById('simple-prod-inplan-label');
@@ -4263,7 +4285,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 const stageRulesHtml = isMulti ? `
                     <div style="font-size:11px; font-weight:750; color:var(--alfa-muted); margin:7px 0 4px;">Отметь, на каком этапе засчитывать продукт:</div>
                     <div style="display:grid; grid-template-columns:minmax(0,1fr) 54px 48px 69px; gap:5px; align-items:center; font-size:11px; color:var(--alfa-muted); padding:3px 4px;">
-                        <span>Этап</span><span style="text-align:center;">В продажи</span><span style="text-align:center;">Оплата</span><span style="text-align:center;">Итого, ₽</span>
+                        <span>Этап</span><span style="text-align:center;">В продажи</span><span style="text-align:center;">Оплата</span><span style="text-align:center;">Цена, ₽</span>
                     </div>
                     ${(item.subitems || []).map((sub, index) => {
                         const rules = getCrossSubitemRules(item, sub);
@@ -4272,10 +4294,10 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                             <span>${safeSub}</span>
                             <label title="Засчитывать кросс-продажу на этом этапе" style="display:flex; justify-content:center;"><input type="checkbox" id="sub-sales-${k}-${index}" data-subitem="${safeSub}" ${rules.inSales ? 'checked' : ''}></label>
                             <label title="Начислять оплату на этом этапе" style="display:flex; justify-content:center;"><input type="checkbox" id="sub-paid-${k}-${index}" onchange="this.closest('div').querySelector('.stage-total').disabled=!this.checked" data-subitem="${safeSub}" ${rules.paid ? 'checked' : ''}></label>
-                            <input class="stage-total" id="sub-total-${k}-${index}" type="number" inputmode="numeric" min="0" step="1" data-subitem="${safeSub}" aria-label="Итого за этап ${safeSub}, ₽" placeholder="${Number(item.price)||0}" value="${rules.price ?? ''}" ${rules.paid?'':'disabled'}>
+                            <input class="stage-total" id="sub-total-${k}-${index}" type="number" inputmode="numeric" min="0" step="1" data-subitem="${safeSub}" aria-label="Цена этапа ${safeSub}, ₽" placeholder="0" value="${rules.price ?? Number(item.price || 0)}" ${rules.paid?'':'disabled'}>
                         </div>`;
                     }).join('')}
-                    <div style="font-size:11px; color:var(--alfa-muted); margin-top:5px;">Выплачивается сумма последнего отмеченного оплачиваемого этапа сверху вниз. Суммы не складываются. Пустое поле — тариф продукта. Галочка «В продажи» отвечает только за отчёт.</div>
+                    <div style="font-size:11px; color:var(--alfa-muted); margin-top:5px;">Выплачивается сумма последнего отмеченного оплачиваемого этапа сверху вниз. Суммы не складываются. Пустое поле — 0 ₽. Галочка «В продажи» отвечает только за отчёт.</div>
                 ` : '';
 
                 phtml.push(`
@@ -4286,7 +4308,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                                 <button class="btn-order-move" title="Ниже" onclick="moveSectionItemOrder('sec_cross', '${k}', 1)">▼</button>
                             </div>
                             <input type="text" class="setting-name-input" id="item-name-sec_cross-${k}" value="${item.name}">
-                            <input type="number" class="setting-price-input" id="item-price-sec_cross-${k}" value="${item.price || 0}" title="Оплата">
+                            <input type="number" class="setting-price-input" id="item-price-sec_cross-${k}" style="display:${isMulti?'none':''}" value="${item.price || 0}" title="Оплата">
                             ${inPlanControl}
                             <input type="number" class="plan-goal-input" id="item-goal-sec_cross-${k}" value="${item.goal || 1}" title="Цель" min="1">
                             <button class="btn-remove-prod" onclick="removeSimpleItem('sec_cross', '${k}')">🗑️</button>
@@ -4467,6 +4489,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
         }
 
         function toggleSubInputRow(key, mode) {
+            document.getElementById('item-price-sec_cross-'+key).style.display=mode==='multi'?'none':'';
             const el = document.getElementById(`sub-row-${key}`);
             if (el) {
                 el.style.display = mode === 'multi' ? 'block' : 'none';
@@ -4525,7 +4548,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                         const parsedSubs = subsEl.value.split(/[,/]/).map(s => s.trim()).filter(Boolean);
                         const item = state.sections.sec_cross.items[iKey];
                         const previousRules = item.subitemRules || {};
-                        const rulesFromUi = {};
+                        const rulesFromUi = Object.create(null);
                         document.querySelectorAll(`#sub-row-${iKey} input[data-subitem]`).forEach(input => {
                             const sub = input.dataset.subitem;
                             if (!rulesFromUi[sub]) {
@@ -4535,12 +4558,12 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                             if (input.id.startsWith('sub-sales-')) rulesFromUi[sub].inSales = input.checked;
                             if (input.id.startsWith('sub-paid-')) rulesFromUi[sub].paid = input.checked;
                             if (input.id.startsWith('sub-total-') && input.validity.valid)
-                                rulesFromUi[sub].price = input.value === '' ? null : input.valueAsNumber;
+                                rulesFromUi[sub].price = input.value === '' ? 0 : input.valueAsNumber;
                         });
                         item.subitems = parsedSubs.length > 0 ? parsedSubs : ["выдано"];
                         item.subitemRules = {};
                         item.subitems.forEach(sub => {
-                            item.subitemRules[sub] = rulesFromUi[sub] || getCrossSubitemRules({ ...item, subitemRules: previousRules }, sub);
+                            item.subitemRules[sub] = rulesFromUi[sub] || { ...getCrossSubitemRules({ ...item, subitemRules: previousRules }, sub), price: previousRules[sub]?.price ?? 0 };
                         });
                     } else {
                         state.sections.sec_cross.items[iKey].subitems = [];
@@ -4574,7 +4597,13 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             const type = document.getElementById('simple-prod-type').value;
             const inPlan = document.getElementById('simple-prod-inplan').checked;
             const goal = parseInt(document.getElementById('simple-prod-goal').value, 10) || 1;
-            const subitemsRaw = document.getElementById('simple-prod-subitems').value.trim();
+            const stagePrices = new Map();
+            if(type==='cross_multi'){
+                for(const input of document.querySelectorAll('#new-stage-prices input')){
+                    if(!input.reportValidity())return;
+                    stagePrices.set(input.dataset.stage,input.valueAsNumber||0);
+                }
+            }
 
             if (!name) return alert("Введите название!");
 
@@ -4589,16 +4618,10 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             } else {
                 if (!state.sections.sec_cross) state.sections.sec_cross = { name: "Кросс-продажи", type: "cross_builder", items: {} };
                 const mode = (type === 'cross_multi') ? 'multi' : 'single';
-                const subitems = mode === 'multi' ? subitemsRaw.split(/[,/]/).map(s => s.trim()).filter(Boolean) : [];
-
+                const subitems = mode==='multi' ? newStageNames() : [];
                 state.sections.sec_cross.items[iKey] = {
-                    name,
-                    price,
-                    mode,
-                    subitems: subitems.length > 0 ? subitems : (mode === 'multi' ? ['выдано', 'транзакция'] : []),
-                    subitemRules: mode === 'multi'
-                        ? Object.fromEntries((subitems.length > 0 ? subitems : ['выдано', 'транзакция']).map(sub => [sub, { inSales: inPlan, paid: true }]))
-                        : {},
+                    name, price:mode==='multi'?0:price, mode, subitems,
+                    subitemRules:Object.fromEntries(subitems.map(sub=>[sub,{inSales:inPlan,paid:true,price:stagePrices.get(sub)??0}])),
                     inPlan,
                     goal,
                     unit: 'шт'
@@ -4608,6 +4631,10 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             document.getElementById('simple-prod-name').value = '';
             document.getElementById('simple-prod-price').value = '';
             document.getElementById('simple-prod-subitems').value = '';
+            if(type==='cross_multi'){
+                document.getElementById('new-stage-prices').replaceChildren();
+                renderNewStagePrices();
+            }
             renderSimpleSettingsLists();
             document.getElementById('settings-search').value = '';
             filterSettingsProducts();
