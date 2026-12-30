@@ -2557,8 +2557,22 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             }
         }
 
-        function getItemPrice(sKey, iKey) {
-            return itemIndex[iKey]?.price || 0;
+        // The same earnings are used in the calculator, calendar and day editor.
+        function calculatedDayGross(day) {
+            let gross = Number(day.extraIncome) || 0;
+            for (const meeting of day.meetings) {
+                if (!meeting.isSuccess) {
+                    const status = meeting.selectValues?.sec_statuses;
+                    if (status) gross += Number(state.sections.sec_statuses?.items?.[status]?.price) || 0;
+                    continue;
+                }
+                if (meeting.productKey) gross += Number(itemIndex[meeting.productKey]?.price) || 0;
+                for (const key of meeting.checkedItems || []) gross += Number(itemIndex[key]?.price) || 0;
+                for (const key of Object.keys(meeting.multiCross || {})) {
+                    gross += Number(crossStagePayment(meeting, key)) || 0;
+                }
+            }
+            return gross;
         }
 
         function getItemName(iKey) {
@@ -2568,7 +2582,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
         function renderAll() {
             const dayData = getActiveDayData();
             const issuedCounts = {};
-            let totalProfit = dayData.extraIncome || 0;
+            const totalProfit = calculatedDayGross(dayData);
             let potentialProfit = 0;
 
             for (let sKey in state.sections) {
@@ -2587,13 +2601,11 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 if (m.isSuccess) {
                     if (m.productKey && itemIndex[m.productKey]) {
                         issuedCounts[m.productKey] = (issuedCounts[m.productKey] || 0) + 1;
-                        totalProfit += itemIndex[m.productKey].price;
                     }
                     if (m.checkedItems) {
                         for (let j = 0; j < m.checkedItems.length; j++) {
                             const k = m.checkedItems[j];
                             issuedCounts[k] = (issuedCounts[k] || 0) + 1;
-                            totalProfit += itemIndex[k]?.price || 0;
                         }
                     }
                     if (m.multiCross) {
@@ -2603,7 +2615,6 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                                 const isChecked = !!m.multiCross[cKey][subKey];
                                 issuedCounts[fullKey] = (issuedCounts[fullKey] || 0) + (isChecked ? 1 : 0);
                             }
-                            totalProfit += crossStagePayment(m, cKey);
                         }
                     }
                 }
@@ -2887,7 +2898,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 const m = dayData.meetings[i];
                 const details = [];
                 if (m.productKey) details.push(`Продукт: <b>${getItemName(m.productKey)}</b>`);
-                if (!m.isSuccess && m.selectValues['sec_statuses']) {
+                if (!m.isSuccess && m.selectValues?.sec_statuses) {
                     details.push(`Статус: <b>${getItemName(m.selectValues['sec_statuses'])}</b>`);
                 }
                 if (m.checkedItems?.length) {
@@ -2929,6 +2940,11 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 const m = dayData.meetings.find(x => x.id === id);
                 if (m) applyMeetingSync(m, false);
                 dayData.meetings = dayData.meetings.filter(x => x.id !== id);
+                // Don't restore a cached report amount after the last meeting is deleted.
+                const entry = state.schedule[currentActiveDateKey];
+                if (m && entry && !entry.manualProfit && !entry.cleared && !dayData.meetings.length) {
+                    entry.profit = 0;
+                }
                 saveState();
                 renderAll();
             }
@@ -3726,23 +3742,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 if (schedData.manualProfit || (!hasMeetings && schedData.profit > 0)) {
                     dayGross = schedData.profit || 0;
                 } else if (hasMeetings) {
-                    dayGross = dD.extraIncome || 0;
-                    for (let mIdx = 0; mIdx < dD.meetings.length; mIdx++) {
-                        const m = dD.meetings[mIdx];
-                        if (m.isSuccess) {
-                            if (m.productKey) dayGross += itemIndex[m.productKey]?.price || 0;
-                            if (m.checkedItems) {
-                                for (let ci = 0; ci < m.checkedItems.length; ci++) {
-                                    dayGross += itemIndex[m.checkedItems[ci]]?.price || 0;
-                                }
-                            }
-                            if (m.multiCross) {
-                                for (let c in m.multiCross) {
-                                    dayGross += crossStagePayment(m, c);
-                                }
-                            }
-                        }
-                    }
+                    dayGross = calculatedDayGross(dD);
                 } else if (dD && dD.extraIncome > 0) {
                     dayGross = dD.extraIncome;
                 } else if (schedData.profit > 0) {
@@ -3835,20 +3835,8 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             npEl('restore-calendar-day').hidden = !schedData.cleared;
             let defaultVal = schedData.profit;
             const dD = schedData.cleared ? null : state.daysData[dayKey];
-            if ((!defaultVal || defaultVal === 0) && dD && dD.meetings && dD.meetings.length > 0) {
-                let calc = dD.extraIncome || 0;
-                dD.meetings.forEach(m => {
-                    if (m.isSuccess) {
-                        if (m.productKey) calc += itemIndex[m.productKey]?.price || 0;
-                        if (m.checkedItems) m.checkedItems.forEach(k => calc += itemIndex[k]?.price || 0);
-                        if (m.multiCross) {
-                            for (let c in m.multiCross) {
-                                calc += crossStagePayment(m, c);
-                            }
-                        }
-                    }
-                });
-                defaultVal = Math.max(0, calc - (dD.fuel?.cost || 0));
+            if (!schedData.manualProfit && dD?.meetings?.length) {
+                defaultVal = Math.max(0, calculatedDayGross(dD) - (dD.fuel?.cost || 0));
             }
 
             document.getElementById('day-profit-input').value = defaultVal || '';
@@ -3923,7 +3911,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                     type: status, 
                     profit: profitVal, 
                     manualProfit: profitVal > 0,
-                    ...(place && npEl('day-profit-input').dataset.initial === npEl('day-profit-input').value ?
+                    ...((place || state.daysData[selectedDayKey]?.meetings?.length) && npEl('day-profit-input').dataset.initial === npEl('day-profit-input').value ?
                         {profit:state.schedule[selectedDayKey]?.profit || 0, manualProfit:!!state.schedule[selectedDayKey]?.manualProfit} : {}),
                     ...(place ? {place: {...place}} : {}) 
                 };
