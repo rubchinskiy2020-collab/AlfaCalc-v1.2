@@ -1180,6 +1180,11 @@ button{transition:scale .16s,color .2s,background-color .2s}
 button#today-profit,button#potential-profit{display:block;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;appearance:none}
 button#today-profit{padding:0 0 0 20px}
 button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
+.stage-total{width:100%;min-width:0;height:38px;border:1px solid var(--alfa-border);border-radius:8px;background:var(--alfa-card);color:var(--alfa-text);font-size:16px;text-align:center;padding:2px;appearance:textfield}
+.stage-total:disabled{opacity:.35}
+.stage-total:invalid{border-color:var(--alfa-red)}
+.stage-total::-webkit-inner-spin-button{appearance:none}
+[id^="sub-row-"] span{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1796,8 +1801,23 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 inSales: typeof rules.inSales === 'boolean'
                     ? rules.inSales
                     : (typeof rules.inPlan === 'boolean' ? rules.inPlan : !!item?.inPlan),
-                paid: typeof rules.paid === 'boolean' ? rules.paid : true
+                paid: typeof rules.paid === 'boolean' ? rules.paid : true,
+                price: Number.isFinite(rules.price) && rules.price >= 0 ? rules.price : null
             };
+        }
+
+        function crossStagePayment(meeting, key) {
+            const item = state.sections.sec_cross?.items?.[key];
+            const selected = meeting.multiCross?.[key];
+            if (!item || !selected) return 0;
+            // Each amount is the total for this sale, in the configured stage order.
+            for (const stage of [...(item.subitems || [])].reverse()) {
+                if (!selected[stage]) continue;
+                const rule = getCrossSubitemRules(item, stage);
+                if (rule.paid) return rule.price ?? item.price ?? 0;
+            }
+            // Older meetings may still reference stages that were renamed or removed.
+            return isCrossStageConfigured(meeting, key, 'paid') ? (item.price || 0) : 0;
         }
 
         function isCrossStageConfigured(meeting, crossKey, ruleName) {
@@ -2561,9 +2581,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                                 const isChecked = !!m.multiCross[cKey][subKey];
                                 issuedCounts[fullKey] = (issuedCounts[fullKey] || 0) + (isChecked ? 1 : 0);
                             }
-                            if (isCrossStageConfigured(m, cKey, 'paid')) {
-                                totalProfit += itemIndex[cKey]?.price || 0;
-                            }
+                            totalProfit += crossStagePayment(m, cKey);
                         }
                     }
                 }
@@ -3698,9 +3716,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                             }
                             if (m.multiCross) {
                                 for (let c in m.multiCross) {
-                                    if (isCrossStageConfigured(m, c, 'paid')) {
-                                        dayGross += itemIndex[c]?.price || 0;
-                                    }
+                                    dayGross += crossStagePayment(m, c);
                                 }
                             }
                         }
@@ -3805,7 +3821,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                         if (m.checkedItems) m.checkedItems.forEach(k => calc += itemIndex[k]?.price || 0);
                         if (m.multiCross) {
                             for (let c in m.multiCross) {
-                                if (isCrossStageConfigured(m, c, 'paid')) calc += itemIndex[c]?.price || 0;
+                                calc += crossStagePayment(m, c);
                             }
                         }
                     }
@@ -4152,6 +4168,12 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
         }
 
         function closeSettings() {
+            const invalidPrice = document.querySelector('.stage-total:enabled:invalid');
+            if (invalidPrice) {
+                switchSettingsTab('prod');
+                invalidPrice.reportValidity();
+                return;
+            }
             if (!commitPenalty()) return;
             const draft=commentEl('template-text').value.trim();
             if (draft && draft!==state.commentTemplates[editingComment] && !saveCommentTemplate()) return;
@@ -4240,19 +4262,20 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 const inPlanControl = isMulti ? '' : `<label class="plan-toggle-badge" title="В план"><input type="checkbox" id="item-inplan-sec_cross-${k}" ${inPlanChecked}>В план</label>`;
                 const stageRulesHtml = isMulti ? `
                     <div style="font-size:11px; font-weight:750; color:var(--alfa-muted); margin:7px 0 4px;">Отметь, на каком этапе засчитывать продукт:</div>
-                    <div style="display:grid; grid-template-columns:minmax(0,1fr) 65px 65px; gap:5px; align-items:center; font-size:11px; color:var(--alfa-muted); padding:3px 4px;">
-                        <span>Этап</span><span style="text-align:center;">В продажи</span><span style="text-align:center;">Оплата</span>
+                    <div style="display:grid; grid-template-columns:minmax(0,1fr) 54px 48px 69px; gap:5px; align-items:center; font-size:11px; color:var(--alfa-muted); padding:3px 4px;">
+                        <span>Этап</span><span style="text-align:center;">В продажи</span><span style="text-align:center;">Оплата</span><span style="text-align:center;">Итого, ₽</span>
                     </div>
                     ${(item.subitems || []).map((sub, index) => {
                         const rules = getCrossSubitemRules(item, sub);
                         const safeSub = escapeSalesGroupText(sub);
-                        return `<div style="display:grid; grid-template-columns:minmax(0,1fr) 65px 65px; gap:5px; align-items:center; padding:5px 4px; border-top:1px solid var(--alfa-border); font-size:12px;">
+                        return `<div style="display:grid; grid-template-columns:minmax(0,1fr) 54px 48px 69px; gap:5px; align-items:center; padding:5px 4px; border-top:1px solid var(--alfa-border); font-size:12px;">
                             <span>${safeSub}</span>
                             <label title="Засчитывать кросс-продажу на этом этапе" style="display:flex; justify-content:center;"><input type="checkbox" id="sub-sales-${k}-${index}" data-subitem="${safeSub}" ${rules.inSales ? 'checked' : ''}></label>
-                            <label title="Начислять оплату на этом этапе" style="display:flex; justify-content:center;"><input type="checkbox" id="sub-paid-${k}-${index}" data-subitem="${safeSub}" ${rules.paid ? 'checked' : ''}></label>
+                            <label title="Начислять оплату на этом этапе" style="display:flex; justify-content:center;"><input type="checkbox" id="sub-paid-${k}-${index}" onchange="this.closest('div').querySelector('.stage-total').disabled=!this.checked" data-subitem="${safeSub}" ${rules.paid ? 'checked' : ''}></label>
+                            <input class="stage-total" id="sub-total-${k}-${index}" type="number" inputmode="numeric" min="0" step="1" data-subitem="${safeSub}" aria-label="Итого за этап ${safeSub}, ₽" placeholder="${Number(item.price)||0}" value="${rules.price ?? ''}" ${rules.paid?'':'disabled'}>
                         </div>`;
                     }).join('')}
-                    <div style="font-size:11px; color:var(--alfa-muted); margin-top:5px;">Кросс-продажа засчитывается в отчёте, если отмечен выбранный этап. Оплата начисляется отдельно и только один раз за продукт.</div>
+                    <div style="font-size:11px; color:var(--alfa-muted); margin-top:5px;">Выплачивается сумма последнего отмеченного оплачиваемого этапа сверху вниз. Суммы не складываются. Пустое поле — тариф продукта. Галочка «В продажи» отвечает только за отчёт.</div>
                 ` : '';
 
                 phtml.push(`
@@ -4445,7 +4468,10 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
 
         function toggleSubInputRow(key, mode) {
             const el = document.getElementById(`sub-row-${key}`);
-            if (el) el.style.display = mode === 'multi' ? 'block' : 'none';
+            if (el) {
+                el.style.display = mode === 'multi' ? 'block' : 'none';
+                if (mode === 'multi' && !el.querySelector('.stage-total')) refreshCrossStageSettings(key);
+            }
         }
 
         function refreshCrossStageSettings(key) {
@@ -4504,10 +4530,12 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                             const sub = input.dataset.subitem;
                             if (!rulesFromUi[sub]) {
                                 const defaults = getCrossSubitemRules(item, sub);
-                                rulesFromUi[sub] = { inSales: defaults.inSales, paid: defaults.paid };
+                                rulesFromUi[sub] = { ...defaults };
                             }
                             if (input.id.startsWith('sub-sales-')) rulesFromUi[sub].inSales = input.checked;
                             if (input.id.startsWith('sub-paid-')) rulesFromUi[sub].paid = input.checked;
+                            if (input.id.startsWith('sub-total-') && input.validity.valid)
+                                rulesFromUi[sub].price = input.value === '' ? null : input.valueAsNumber;
                         });
                         item.subitems = parsedSubs.length > 0 ? parsedSubs : ["выдано"];
                         item.subitemRules = {};
