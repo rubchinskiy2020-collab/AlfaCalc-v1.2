@@ -4831,8 +4831,6 @@ if ('ResizeObserver' in window) {
 #snakeBoard{display:block;width:min(100%,52dvh);height:auto;margin:auto;border-radius:16px;touch-action:none;user-select:none;outline:1px solid #ffffff21}
 #snakeGame p{font-size:13px;text-align:center;color:#cad3cf;margin:12px 0}
 #snakeGame #snakePlay{flex:1;background:#92f2b9;color:#102619}
-#snakeGame .pad{display:flex;gap:6px;margin-top:10px}
-#snakeGame .pad button{flex:1;font-size:22px}
 #snakeGame .square{width:44px;font-size:21px}
 </style>
 <dialog id="snakeGame" aria-labelledby="snakeTitle">
@@ -4841,12 +4839,11 @@ if ('ResizeObserver' in window) {
 <canvas id="snakeBoard" width="600" height="600" aria-label="Поле змейки, 20 на 20 клеток"></canvas>
 <p id="snakeHint" aria-live="polite"></p>
 <div class="row"><button id="snakePlay" autofocus>Начать</button></div>
-<div class="pad"><button aria-label="Влево">←</button><button aria-label="Вверх">↑</button><button aria-label="Вниз">↓</button><button aria-label="Вправо">→</button></div>
 </dialog>
 <script>
 (()=>{
 const $=id=>document.getElementById('snake'+id), game=$('Game'), board=$('Board'), c=board.getContext('2d');
-const dirs=[[-1,0],[0,-1],[0,1],[1,0]], keys=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'],key='motion_snake_best_v1';
+const dirs=[[-1,0],[0,-1],[0,1],[1,0]],key='motion_snake_best_v1';
 let body,food,dir,queue,mode,timer,point,best=0;
 try{best=Number(localStorage.getItem(key))||0}catch{}
 function reset(){
@@ -4881,7 +4878,7 @@ function render(){
 function setMode(m){
  clearTimeout(timer);mode=m;point=null;
  $('Play').textContent=({ready:'Начать',run:'Пауза',pause:'Продолжить',over:'Ещё раз',won:'Ещё раз'})[m];
- $('Hint').textContent=({ready:'Управляй свайпами или стрелками',run:'Собирай карты и избегай стен',pause:'Игра на паузе',over:'Игра окончена · Очки — '+(body.length-5),won:'Победа! Всё поле твоё'})[m];
+ $('Hint').textContent=({ready:'Смахни по полю, чтобы начать',run:'Собирай карты и избегай стен',pause:'Игра на паузе',over:'Игра окончена · Очки — '+(body.length-5),won:'Победа! Всё поле твоё'})[m];
  render();if(m==='run')schedule();
 }
 function schedule(){timer=setTimeout(tick,Math.max(90,215-(body.length-5)*5))}
@@ -4907,7 +4904,7 @@ function toggle(){
  setMode('run');
 }
 function turn(d){
- if(mode==='ready')toggle();
+ if(mode==='ready'){if(d===0){body.reverse();dir=0}toggle()}
  if(mode!=='run'||queue.length>=2)return;
  const last=queue[queue.length-1]??dir;
  if(last!==d&&last+d!==3)queue.push(d);
@@ -4919,12 +4916,6 @@ function suspend(){if(mode==='run')setMode('pause')}
 game.onclose=suspend;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
 window.addEventListener('blur',suspend);
-game.addEventListener('keydown',e=>{
- const d=keys.indexOf(e.key);
- if(d>=0){e.preventDefault();turn(d)}
- if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
-});
-game.querySelectorAll('.pad button').forEach((b,i)=>b.onclick=()=>turn(i));
 board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);point=[e.clientX,e.clientY]};
 board.onpointermove=e=>{
  if(!point)return;
