@@ -256,39 +256,6 @@
             gap: 6px;
         }
 
-        .status-tabs {
-            display: flex;
-            background: var(--alfa-bg);
-            padding: 4px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            border: none;
-            background: transparent;
-            padding: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            border-radius: 8px;
-            cursor: pointer;
-            color: var(--alfa-muted);
-            transition: all 0.2s;
-        }
-
-        .tab-btn.active.success {
-            background: var(--alfa-card);
-            color: var(--alfa-green);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-        }
-
-        .tab-btn.active.fail {
-            background: var(--alfa-card);
-            color: var(--alfa-red);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-        }
-
         .form-group { margin-bottom: 14px; }
         .form-group label {
             display: block;
@@ -1120,9 +1087,6 @@ header .btn-icon{border:none;background:none;border-radius:50%;width:40px;height
 #today-profit{text-align:left;padding-left:20px;font-size:36px;font-weight:680;letter-spacing:-1px}
 .daily-summary-card>.btn-extra-income{background:#ffffff1a;border:1px solid #ffffff36;border-radius:32px;color:white;margin:10px 20px 17px;padding:8px 13px;font-size:13px;font-weight:550}
 .summary-potential{background:#071d453d;padding:12px 20px}
-.status-tabs{border-radius:14px}
-.status-tabs .tab-btn{border-radius:11px;min-height:39px;padding:8px 3px}
-.tab-btn.active.success{color:var(--accent)}
 .form-group>label{font-size:14px;text-transform:none;font-weight:550;letter-spacing:0;color:var(--alfa-text)}
 select,.input-text,textarea,.checkbox-item{border-radius:12px;background-color:var(--alfa-card)}
 .form-group select,.form-group .input-text{min-height:46px;font-size:16px;font-weight:400}
@@ -1134,7 +1098,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 .nav-item{padding:7px 0;font-size:11px;border-radius:18px;gap:4px}
 .nav-icon{display:flex}
 .nav-item.active{color:var(--accent);background:var(--tint)}
-@media(max-width:365px){.header-actions{gap:0}.logo-title h1{font-size:18px}.card:not(.daily-summary-card){padding:13px}.status-tabs .tab-btn{font-size:13px}}
+@media(max-width:365px){.header-actions{gap:0}.logo-title h1{font-size:18px}.card:not(.daily-summary-card){padding:13px}}
  
 :root{--accent:#c63d18;--tint:#ffede5;--alfa-bg:#f5f4f1;--alfa-black:#1f201f;--alfa-text:#262623;--alfa-border:#e6e3dd;--alfa-muted:#696962}
 body.dark-mode{--accent:#ff906b;--tint:#492c23;--alfa-bg:#151514;--alfa-card:#222221;--alfa-border:#383836}
@@ -1167,14 +1131,11 @@ body.dark-mode{--accent:#ff906b;--tint:#492c23;--alfa-bg:#151514;--alfa-card:#22
 .daily-summary-card>.btn-extra-income{background:#373735;border:none;min-height:36px}
 .btn-primary{background:#242423;color:white}
 .dark-mode .btn-primary,.btn-primary:hover,.btn-primary:active{background:#bd3917}
-.status-tabs,.bottom-nav{isolation:isolate;--pos:0}
-.status-tabs{position:relative;border-radius:16px}
-.status-tabs::before,.bottom-nav::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:var(--alfa-card);box-shadow:0 1px 5px #2719001c;z-index:-1;transform:translateX(calc(var(--pos)*100%));transition:transform .32s cubic-bezier(.22,1.18,.36,1)}
+.bottom-nav{isolation:isolate;--pos:0}
+.bottom-nav::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:var(--alfa-card);box-shadow:0 1px 5px #2719001c;z-index:-1;transform:translateX(calc(var(--pos)*100%));transition:transform .32s cubic-bezier(.22,1.18,.36,1)}
 .bottom-nav::before{inset:6px auto 6px 6px;width:calc((100% - 12px)/3);background:var(--tint);box-shadow:none;border-radius:18px}
-.status-tabs .tab-btn.active,.bottom-nav .nav-item.active{background:none;box-shadow:none}
-.status-tabs .tab-btn.active.success{color:var(--alfa-green)}
-.status-tabs .tab-btn.active::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
-.status-tabs .tab-btn,.nav-item{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.bottom-nav .nav-item.active{background:none;box-shadow:none}
+.nav-item{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 button:active{scale:.97}
 button{transition:scale .16s,color .2s,background-color .2s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -1187,6 +1148,71 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
 .stage-total:invalid{border-color:var(--alfa-red)}
 .stage-total::-webkit-inner-spin-button{appearance:none}
 [id^="sub-row-"] span{overflow-wrap:anywhere}
+/* Meeting launcher and step dialog */
+#meeting-result-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.meeting-choice{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;border-radius:17px;border:1px solid var(--alfa-border);background:var(--alfa-card);color:var(--alfa-black);font-size:clamp(14px,3.8vw,16px);font-weight:600;cursor:pointer}
+.meeting-choice svg{width:24px;height:24px;flex:none;stroke-width:1.9;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;color:var(--alfa-green)}
+#btn-tab-fail svg{color:var(--alfa-red)}
+.meeting-choice:active{background:var(--alfa-bg)}
+body:has(#meeting-dialog[open]){overflow:hidden}
+#meeting-dialog{margin:auto;padding:0;width:min(480px,calc(100vw - 24px));max-width:100%;max-height:90vh;max-height:min(90dvh,calc(100dvh - env(safe-area-inset-top) - 16px));background:var(--alfa-card);color:var(--alfa-text);border:none;overflow:hidden}
+#meeting-dialog[open]{display:flex;flex-direction:column;animation:openMeetingSheet .18s ease-out}
+#meeting-dialog::backdrop{background:rgba(12,13,16,.5)}
+#meeting-dialog [hidden]{display:none!important}
+.meeting-head{position:relative;padding:20px 20px 0;flex:none}
+.meeting-context{display:flex;gap:10px;align-items:center;margin-right:32px;color:var(--alfa-muted);font-size:13px;font-weight:500;flex-wrap:wrap}
+#meeting-kind{color:var(--alfa-green);font-weight:600}
+#meeting-dialog.refusal #meeting-kind{color:var(--alfa-red)}
+.meeting-head .btn-icon{position:absolute;right:12px;top:8px;border:0;border-radius:50%;width:40px;height:40px}
+#meeting-title{font-size:22px;line-height:1.25;letter-spacing:-.4px;margin:12px 0 0;color:var(--alfa-black);outline:none}
+#meeting-track{display:flex;gap:6px;margin-top:16px}
+#meeting-track span{height:4px;flex:1;background:var(--alfa-border);border-radius:8px}
+#meeting-track .reached{background:var(--alfa-green)}
+#meeting-pages{padding:18px 20px;overscroll-behavior:contain;overflow-y:auto;min-height:0}
+#meeting-pages section{animation:nextMeetingPage .16s ease-out}
+#meeting-pages .form-group:last-child{margin-bottom:0}
+#meeting-dialog :is(select,textarea,.input-text){font-size:16px;min-height:46px}
+#meeting-dialog select{appearance:auto;padding-right:8px}
+#meeting-dialog textarea{display:block;resize:vertical}
+#meeting-dialog .meeting-flags{display:flex;gap:8px;margin-bottom:16px}
+.meeting-flags .checkbox-item{flex:1;min-width:0}
+#meeting-dialog .checkbox-item{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:46px;padding:10px;margin:0;text-align:left;border-radius:12px}
+#meeting-dialog .checkbox-item input{display:block;flex:none;width:17px;height:17px;accent-color:var(--alfa-green)}
+#meeting-dialog .checkbox-item:has(input:checked){background:color-mix(in srgb,var(--alfa-green) 10%,var(--alfa-card));border-color:var(--alfa-green)}
+#meeting-dialog .checkbox-label{color:var(--alfa-text);font-size:14px;font-weight:500;overflow-wrap:anywhere}
+#meeting-pages .checkbox-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#meeting-pages .cross-multi-card{background:none;border:0;border-radius:0;padding:0;margin:0 0 18px}
+#meeting-pages .cross-multi-card:last-child{margin-bottom:0}
+#meeting-pages .cross-multi-title{font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
+#meeting-pages .cross-multi-subgrid{display:flex;gap:6px;flex-wrap:wrap}
+#meeting-pages .cross-multi-subgrid label{flex:1 0 auto;padding:10px 8px;max-width:100%;justify-content:center;gap:6px}
+#meeting-pages .cross-multi-subgrid .checkbox-label{font-size:13px}
+#meeting-footer{padding:14px 20px 18px;flex:none;border-top:1px solid var(--alfa-border)}
+.meeting-actions{display:flex;gap:10px}
+.meeting-actions button{min-height:48px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;padding:8px 14px;border:0}
+#meeting-back{background:var(--alfa-bg);color:var(--alfa-text)}
+#meeting-next{background:var(--alfa-black);color:var(--alfa-card);flex:1}
+#meeting-error:not(:empty){font-size:14px;color:var(--alfa-red);margin-bottom:10px}
+#meeting-empty p{margin-bottom:16px;line-height:1.45}
+@keyframes openMeetingSheet{from{transform:translateY(14px);opacity:0}}
+@keyframes nextMeetingPage{from{transform:translateY(4px);opacity:.5}}
+@media(max-width:540px){
+ #meeting-dialog{margin:auto 0 0;width:100%;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #meeting-pages,.meeting-head,#meeting-footer{padding-inline:16px}
+}
+@media(max-width:360px){
+ .meeting-choice{gap:5px;font-size:13px}
+ .meeting-choice svg{width:20px;height:20px}
+ #meeting-pages .checkbox-grid{grid-template-columns:1fr}
+ #meeting-dialog .meeting-flags{flex-wrap:wrap}
+ .meeting-flags .checkbox-item{flex:1 0 auto}
+}
+@media(max-height:500px){
+ .meeting-head{padding-top:10px}
+ #meeting-title{font-size:18px;margin-top:4px}
+ #meeting-track{margin-top:8px}
+ #meeting-pages,#meeting-footer{padding-block:10px}
+}
 </style>
 </head>
 <body>
@@ -1254,57 +1280,15 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             </div>
         </div>
 
-        <div class="card" id="meeting-result-card">
-            <div class="card-title">Результат встречи</div>
-
-            <div class="status-tabs">
-                <button id="btn-tab-success" class="tab-btn active success" onclick="setMeetingType(true)">Успешная</button>
-                <button id="btn-tab-fail" class="tab-btn fail" onclick="setMeetingType(false)">Неуспешная</button>
-            </div>
-
-            <div class="form-group">
-                <label for="form-sel-sec_main">Основной продукт:</label>
-                <select id="form-sel-sec_main">
-                    <option value="">Выберите продукт</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="client-info">ФИО/Номер телефона</label>
-                <input type="text" id="client-info" class="input-text" placeholder="Введите данные" autocomplete="off" autocapitalize="off">
-            </div>
-
-            <!-- БЛОК ТОЛЬКО ДЛЯ УСПЕШНОЙ ВСТРЕЧИ -->
-            <div id="success-block">
-                <div style="display:flex; gap:8px; margin-bottom:12px;">
-                    <label class="checkbox-item" style="flex:1; padding:8px 10px; font-size:12px;">
-                        <input type="checkbox" id="check-car-meeting">
-                        <span class="checkbox-label">В авто</span>
-                    </label>
-                    <label class="checkbox-item" id="activation-checkbox-wrap" style="flex:1; padding:8px 10px; font-size:12px;">
-                        <input type="checkbox" id="check-activated-meeting">
-                        <span class="checkbox-label" id="check-activated-label">Актив (пин-код)</span>
-                    </label>
-                </div>
-
-                <div id="dynamic-meeting-form-success"></div>
-            </div>
-
-            <!-- БЛОК ТОЛЬКО ДЛЯ НЕУСПЕШНОЙ ВСТРЕЧИ -->
-            <div id="fail-block" style="display:none;">
-                <div id="dynamic-meeting-form-fail"></div>
-
-            </div>
-
-            <div class="form-group" style="margin-top: 10px;">
-                <label for="meeting-comment">Причина / Комментарий</label>
-                <select id="comment-picker" hidden aria-label="Шаблон комментария" onchange="chooseComment(this.value)">
-                    <option value="">-- Выберите шаблон --</option>
-                </select>
-                <textarea id="meeting-comment" rows="2" placeholder="Введите текст"></textarea>
-            </div>
-
-            <button class="btn-primary" onclick="saveMeeting()">Сохранить и скопировать</button>
+        <div id="meeting-result-card" role="group" aria-label="Результат встречи">
+            <button type="button" class="meeting-choice" id="btn-tab-success" aria-haspopup="dialog" aria-controls="meeting-dialog" onclick="openMeeting(true)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
+                Успешная
+            </button>
+            <button type="button" class="meeting-choice" id="btn-tab-fail" aria-haspopup="dialog" aria-controls="meeting-dialog" onclick="openMeeting(false)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+                Неуспешная
+            </button>
         </div>
 
         <div class="card" id="plan-section-card">
@@ -1692,6 +1676,68 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             </div><button class="btn-primary" onclick="closeSettings()">Сохранить и закрыть</button>
         </div>
     </div>
+
+    <dialog id="meeting-dialog" aria-labelledby="meeting-title" aria-describedby="meeting-kind meeting-progress"
+            oncancel="event.preventDefault();cancelMeeting()">
+        <div class="meeting-head">
+            <div class="meeting-context">
+                <span id="meeting-kind"></span>
+                <span id="meeting-progress"></span>
+            </div>
+            <button type="button" class="btn-icon" aria-label="Закрыть встречу" onclick="cancelMeeting()">
+                <svg width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+            <h2 tabindex="-1" autofocus id="meeting-title" aria-live="polite">Основной продукт</h2>
+            <div id="meeting-track" aria-hidden="true"></div>
+        </div>
+        <div id="meeting-pages">
+            <section id="meeting-main" data-step="Основной продукт">
+                <div id="meeting-empty" hidden>
+                    <p>Сначала добавь основной продукт или загрузи пресет в настройках.</p>
+                    <button class="btn-primary" type="button" onclick="meetingSettings('prod')">Открыть настройки</button>
+                </div>
+                <div id="meeting-fields" oninput="if(event.target.required) commentEl('meeting-error').textContent=''">
+                    <div class="form-group">
+                        <select id="form-sel-sec_main" aria-label="Основной продукт" required>
+                            <option value="">Выберите продукт</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="client-info">ФИО/Номер телефона</label>
+                        <input type="text" id="client-info" class="input-text" placeholder="Введите данные" autocomplete="off" autocapitalize="off" required>
+                    </div>
+                    <div id="success-block" class="meeting-flags">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="check-car-meeting">
+                            <span class="checkbox-label">В авто</span>
+                        </label>
+                        <label class="checkbox-item" id="activation-checkbox-wrap">
+                            <input type="checkbox" id="check-activated-meeting">
+                            <span class="checkbox-label" id="check-activated-label">Актив (пин-код)</span>
+                        </label>
+                    </div>
+                    <div id="fail-block" hidden>
+                        <div id="dynamic-meeting-form-fail"></div>
+                    </div>
+                    <div class="form-group">
+                        <label id="meeting-comment-label" for="meeting-comment">Комментарий</label>
+                        <select id="comment-picker" hidden aria-label="Шаблон комментария" onchange="chooseComment(this.value)">
+                            <option value="">-- Выберите шаблон --</option>
+                        </select>
+                        <textarea id="meeting-comment" rows="2" placeholder="Введите текст"></textarea>
+                    </div>
+                </div>
+            </section>
+            <div id="dynamic-meeting-form-success"></div>
+        </div>
+        <div id="meeting-footer">
+            <div id="meeting-error" role="alert"></div>
+            <div class="meeting-actions">
+                <button id="meeting-back" type="button" hidden onclick="showMeetingStep(meetingIndex-1)">Назад</button>
+                <button id="meeting-next" type="button" onclick="advanceMeeting()">Далее</button>
+            </div>
+        </div>
+    </dialog>
 
     <dialog id="mileage-dialog" aria-labelledby="mileage-title">
         <form onsubmit="event.preventDefault();saveReportMileage()">
@@ -2227,7 +2273,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
         }
         function chooseComment(value) {
             commentEl('comment-picker').value='';
-            if (value==='manage') return manageComments();
+            if (value==='manage') return meetingSettings('fails');
             if (value!=='' && state.commentTemplates[value]) insertCommentTemplate(state.commentTemplates[value]);
         }
         function insertCommentTemplate(text) {
@@ -2258,20 +2304,101 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             saveState(true);
             return true;
         }
-        function manageComments() {
+        let meetingSteps = [];
+        let meetingIndex = 0;
+        let resumeMeeting = false;
+
+        function meetingSettings(tab) {
+            const dialog = commentEl('meeting-dialog');
+            resumeMeeting = dialog.open;
+            if (resumeMeeting) dialog.close();
             openSettings();
-            switchSettingsTab('fails');
-            commentEl('template-text').focus();
+            switchSettingsTab(tab);
+            if (tab === 'fails') commentEl('template-text').focus();
         }
+
         function setMeetingType(isSuccess) {
-            commentEl('comment-picker').value='';
             isCurrentMeetingSuccess = isSuccess;
-            commentEl('comment-picker').hidden=isSuccess;
+            commentEl('comment-picker').value = '';
+            commentEl('comment-picker').hidden = isSuccess;
             if (!isSuccess) renderCommentTemplates();
-            document.getElementById('btn-tab-success').classList.toggle('active', isSuccess);
-            document.getElementById('btn-tab-fail').classList.toggle('active', !isSuccess);
-            document.getElementById('success-block').style.display = isSuccess ? 'block' : 'none';
-            document.getElementById('fail-block').style.display = isSuccess ? 'none' : 'block';
+            commentEl('success-block').hidden = !isSuccess;
+            commentEl('fail-block').hidden = isSuccess;
+            commentEl('meeting-comment-label').textContent = isSuccess ? 'Комментарий' : 'Причина / Комментарий';
+            commentEl('meeting-kind').textContent = isSuccess ? 'Успешная встреча' : 'Неуспешная встреча';
+            commentEl('meeting-dialog').classList.toggle('refusal', !isSuccess);
+        }
+
+        function openMeeting(isSuccess) {
+            const dialog = commentEl('meeting-dialog');
+            if (dialog.open) return;
+            setMeetingType(isSuccess);
+            const empty = !Object.keys(state.sections.sec_main?.items || {}).length;
+            commentEl('meeting-empty').hidden = !empty;
+            commentEl('meeting-fields').hidden = empty;
+            commentEl('meeting-footer').hidden = empty;
+            meetingSteps = [commentEl('meeting-main')];
+            for (const section of commentEl('dynamic-meeting-form-success').children) {
+                section.hidden = true;
+                if (isSuccess && !empty) meetingSteps.push(section);
+            }
+            showMeetingStep(0);
+            dialog.showModal();
+        }
+
+        function showMeetingStep(index) {
+            if (!meetingSteps[index]) return;
+            meetingIndex = index;
+            meetingSteps.forEach((section,i) => section.hidden = i !== index);
+            commentEl('meeting-title').textContent = meetingSteps[index].dataset.step;
+            commentEl('meeting-progress').textContent = meetingSteps.length > 1
+                ? 'Шаг ' + (index + 1) + ' из ' + meetingSteps.length : '';
+            const track = commentEl('meeting-track');
+            track.hidden = meetingSteps.length < 2;
+            track.replaceChildren();
+            meetingSteps.forEach((_,i) => {
+                const segment = document.createElement('span');
+                if (i <= index) segment.className = 'reached';
+                track.appendChild(segment);
+            });
+            commentEl('meeting-back').hidden = index === 0;
+            commentEl('meeting-next').textContent = index === meetingSteps.length - 1
+                ? 'Сохранить и скопировать' : 'Далее';
+            commentEl('meeting-error').textContent = '';
+            commentEl('meeting-pages').scrollTop = 0;
+            if (commentEl('meeting-dialog').open) commentEl('meeting-title').focus({preventScroll:true});
+        }
+
+        function advanceMeeting() {
+            if (!commentEl('meeting-dialog').open || !commentEl('meeting-empty').hidden) return;
+            const main = commentEl('form-sel-sec_main'), client = commentEl('client-info');
+            if (!main.value || !client.value.trim()) {
+                if (meetingIndex !== 0) showMeetingStep(0);
+                commentEl('meeting-error').textContent = !main.value
+                    ? 'Выбери основной продукт' : 'Укажи ФИО или номер телефона';
+                (!main.value ? main : client).focus();
+                return;
+            }
+            if (meetingIndex < meetingSteps.length - 1) showMeetingStep(meetingIndex + 1);
+            else saveMeeting();
+        }
+
+        function resetMeetingFields() {
+            for (const id of ['form-sel-sec_main','client-info','meeting-comment','comment-picker','form-sel-fail-status']) {
+                const field = commentEl(id);
+                if (field) field.value = '';
+            }
+            document.querySelectorAll('#meeting-dialog input[type="checkbox"]').forEach(el => el.checked = false);
+            meetingSteps = [];
+            meetingIndex = 0;
+        }
+
+        function cancelMeeting() {
+            const filled = ['form-sel-sec_main','client-info','meeting-comment','form-sel-fail-status']
+                .some(id => commentEl(id)?.value) || document.querySelector('#meeting-dialog input:checked');
+            if (filled && !confirm('Закрыть встречу без сохранения?')) return;
+            commentEl('meeting-dialog').close();
+            resetMeetingFields();
         }
 
         /* УПРАВЛЕНИЕ ПОРЯДКОМ В СЕКЦИЯХ ПРОДУКТОВ */
@@ -2685,7 +2812,7 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
 
             const mainSelect = document.getElementById('form-sel-sec_main');
             mainSelect.innerHTML = '<option value="">Выберите продукт</option>' +
-                mainKeys.map(k => `<option value="${k}">${mainItems[k].name}</option>`).join('');
+                mainKeys.map(k => `<option value="${escapeSalesGroupText(k)}">${escapeSalesGroupText(mainItems[k].name)}</option>`).join('');
 
             const crossItems = state.sections.sec_cross?.items || {};
             const singleCrossHtml = [];
@@ -2696,12 +2823,12 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 if (cItem.mode === 'multi' && cItem.subitems?.length) {
                     multiCrossHtml.push(`
                         <div class="cross-multi-card">
-                            <div class="cross-multi-title">${cItem.name}</div>
+                            <div class="cross-multi-title">${escapeSalesGroupText(cItem.name)}</div>
                             <div class="cross-multi-subgrid">
                                 ${cItem.subitems.map(sub => `
-                                    <label class="checkbox-item" style="padding:6px 4px;">
-                                        <input type="checkbox" id="check-multi-${cKey}-${sub}">
-                                        <span class="checkbox-label" style="font-size:11px;">${sub}</span>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="check-multi-${escapeSalesGroupText(cKey)}-${escapeSalesGroupText(sub)}">
+                                        <span class="checkbox-label">${escapeSalesGroupText(sub)}</span>
                                     </label>
                                 `).join('')}
                             </div>
@@ -2710,23 +2837,22 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 } else {
                     singleCrossHtml.push(`
                         <label class="checkbox-item">
-                            <input type="checkbox" id="form-check-${cKey}">
-                            <span class="checkbox-label">${cItem.name}</span>
+                            <input type="checkbox" id="form-check-${escapeSalesGroupText(cKey)}">
+                            <span class="checkbox-label">${escapeSalesGroupText(cItem.name)}</span>
                         </label>
                     `);
                 }
             }
 
             if (multiCrossHtml.length) {
-                successHtml.push(`<div class="form-group"><label>Кросс-продажи (мульти):</label>${multiCrossHtml.join('')}</div>`);
+                successHtml.push(`<section hidden data-step="Кросс-продажи (мульти)">${multiCrossHtml.join('')}</section>`);
             }
 
             if (singleCrossHtml.length) {
                 successHtml.push(`
-                    <div class="form-group">
-                        <label>Кросс-продажи (простые):</label>
+                    <section hidden data-step="Кросс-продажи">
                         <div class="checkbox-grid">${singleCrossHtml.join('')}</div>
-                    </div>
+                    </section>
                 `);
             }
 
@@ -2734,27 +2860,26 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             const appKeys = Object.keys(appItems);
             if (appKeys.length > 0) {
                 successHtml.push(`
-                    <div class="form-group">
-                        <label>Приложения:</label>
+                    <section hidden data-step="Приложения">
                         <div class="checkbox-grid">
                             ${appKeys.map(k => `
                                 <label class="checkbox-item">
-                                    <input type="checkbox" id="form-check-${k}">
-                                    <span class="checkbox-label">${appItems[k].name}</span>
+                                    <input type="checkbox" id="form-check-${escapeSalesGroupText(k)}">
+                                    <span class="checkbox-label">${escapeSalesGroupText(appItems[k].name)}</span>
                                 </label>
                             `).join('')}
                         </div>
-                    </div>
+                    </section>
                 `);
             }
 
             const failKeys = Object.keys(state.sections.sec_statuses?.items || {});
             const failHtml = `
                 <div class="form-group">
-                    <label>Статус / причина отказа:</label>
+                    <label for="form-sel-fail-status">Статус / причина отказа</label>
                     <select id="form-sel-fail-status">
                         <option value="">-- Выберите статус --</option>
-                        ${failKeys.map(k => `<option value="${k}">${state.sections.sec_statuses.items[k].name}</option>`).join('')}
+                        ${failKeys.map(k => `<option value="${escapeSalesGroupText(k)}">${escapeSalesGroupText(state.sections.sec_statuses.items[k].name)}</option>`).join('')}
                     </select>
                 </div>
             `;
@@ -2872,17 +2997,12 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
             }
             renderAll();
 
+            const dialog = commentEl('meeting-dialog');
+            if (dialog.open) dialog.close();
             copyToClipboard(singleReportText.trim());
             showToast("Встреча сохранена и учтена в отчете!");
 
-            document.getElementById('client-info').value = '';
-            document.getElementById('meeting-comment').value = '';
-            commentEl('comment-picker').value='';
-            document.getElementById('check-car-meeting').checked = false;
-            document.getElementById('check-activated-meeting').checked = false;
-            document.querySelectorAll('#success-block select, #fail-block select').forEach(el => el.value = '');
-            mainSel.value = '';
-            document.querySelectorAll('#success-block input[type="checkbox"]').forEach(el => el.checked = false);
+            resetMeetingFields();
         }
 
         function renderHistoryList() {
@@ -4209,6 +4329,10 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
                 chooseTrip(tripType);
             }
             returnToTrip = false;
+            if (resumeMeeting) {
+                resumeMeeting = false;
+                openMeeting(isCurrentMeetingSuccess);
+            }
         }
 
         function filterSettingsProducts() {
@@ -4806,16 +4930,14 @@ button#potential-profit{min-width:64px;text-align:right;padding:0;margin:-8px 0}
         };
     </script>
 <script>
-for(const bar of document.querySelectorAll('.status-tabs,.bottom-nav')){
- const buttons=[...bar.querySelectorAll('button')], meeting=bar.matches('.status-tabs');
- if(meeting){bar.setAttribute('role','radiogroup');bar.setAttribute('aria-label','Результат встречи')}
+for(const bar of document.querySelectorAll('.bottom-nav')){
+ const buttons=[...bar.querySelectorAll('button')];
  function sync(){
   const index=buttons.findIndex(b=>b.classList.contains('active'));
   bar.style.setProperty('--pos',Math.max(0,index));
   buttons.forEach((b,i)=>{
    b.tabIndex=i===index?0:-1;
-   if(meeting)b.setAttribute('role','radio');
-   b.setAttribute(meeting?'aria-checked':'aria-current',String(i===index));
+   b.setAttribute('aria-current',String(i===index));
   });
  }
  const observer=new MutationObserver(sync);
@@ -4828,22 +4950,6 @@ for(const bar of document.querySelectorAll('.status-tabs,.bottom-nav')){
   });
  });
  sync();
- if(meeting){
- let start;
- bar.addEventListener('pointerdown',e=>{if(e.isPrimary)start=e.clientX});
- bar.addEventListener('pointercancel',()=>start=null);
- bar.addEventListener('pointerup',e=>{
-  if(start!=null&&Math.abs(e.clientX-start)>16){
-   const r=bar.getBoundingClientRect();
-   const target=buttons[Number(e.clientX>r.left+r.width/2)];
-   if(!target.classList.contains('active'))target.click();
-   const block=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};
-   bar.addEventListener('click',block,{capture:true,once:true});
-   setTimeout(()=>bar.removeEventListener('click',block,true),250);
-  }
-  start=null;
- });
- }
 }
 const amount=document.getElementById('today-profit');
 let last=amount.textContent;
