@@ -1168,26 +1168,26 @@ body:has(#meeting-dialog[open]){overflow:hidden}
 #meeting-track{display:flex;gap:6px;margin-top:16px}
 #meeting-track span{height:4px;flex:1;background:var(--alfa-border);border-radius:8px}
 #meeting-track .reached{background:var(--alfa-green)}
-#meeting-pages{padding:18px 20px;overscroll-behavior:contain;overflow-y:auto;min-height:0}
-#meeting-pages section{animation:nextMeetingPage .16s ease-out}
-#meeting-pages .form-group:last-child{margin-bottom:0}
+#meeting-dialog #meeting-pages{padding:18px 20px;overscroll-behavior:contain;overflow-y:auto;min-height:0}
+#meeting-dialog #meeting-pages section{animation:nextMeetingPage .16s ease-out}
+#meeting-dialog #meeting-pages .form-group:last-child{margin-bottom:0}
 #meeting-dialog :is(select,textarea,.input-text){font-size:16px;min-height:46px}
 #meeting-dialog select{appearance:auto;padding-right:8px}
 #meeting-dialog textarea{display:block;resize:vertical}
-#meeting-dialog .meeting-flags{display:flex;gap:8px;margin-bottom:16px}
+.meeting-flags{display:flex;gap:8px;margin-bottom:16px}
 .meeting-flags .checkbox-item{flex:1;min-width:0}
 #meeting-dialog .checkbox-item{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:46px;padding:10px;margin:0;text-align:left;border-radius:12px}
 #meeting-dialog .checkbox-item input{display:block;flex:none;width:17px;height:17px;accent-color:var(--alfa-green)}
 #meeting-dialog .checkbox-item:has(input:checked){background:color-mix(in srgb,var(--alfa-green) 10%,var(--alfa-card));border-color:var(--alfa-green)}
 #meeting-dialog .checkbox-label{color:var(--alfa-text);font-size:14px;font-weight:500;overflow-wrap:anywhere}
-#meeting-pages .checkbox-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-#meeting-pages .cross-multi-card{background:none;border:0;border-radius:0;padding:0;margin:0 0 18px}
-#meeting-pages .cross-multi-card:last-child{margin-bottom:0}
-#meeting-pages .cross-multi-title{font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
-#meeting-pages .cross-multi-subgrid{display:flex;gap:6px;flex-wrap:wrap}
-#meeting-pages .cross-multi-subgrid label{flex:1 0 auto;padding:10px 8px;max-width:100%;justify-content:center;gap:6px}
-#meeting-pages .cross-multi-subgrid .checkbox-label{font-size:13px}
-#meeting-footer{padding:14px 20px 18px;flex:none;border-top:1px solid var(--alfa-border)}
+#meeting-dialog #meeting-pages .checkbox-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#meeting-dialog #meeting-pages .cross-multi-card{background:none;border:0;border-radius:0;padding:0;margin:0 0 18px}
+#meeting-dialog #meeting-pages .cross-multi-card:last-child{margin-bottom:0}
+#meeting-dialog #meeting-pages .cross-multi-title{font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
+#meeting-dialog #meeting-pages .cross-multi-subgrid{display:flex;gap:6px;flex-wrap:wrap}
+#meeting-dialog #meeting-pages .cross-multi-subgrid label{flex:1 0 auto;padding:10px 8px;max-width:100%;justify-content:center;gap:6px}
+#meeting-dialog #meeting-pages .cross-multi-subgrid .checkbox-label{font-size:13px}
+#meeting-dialog #meeting-footer{padding:14px 20px 18px;flex:none;border-top:1px solid var(--alfa-border)}
 .meeting-actions{display:flex;gap:10px}
 .meeting-actions button{min-height:48px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;padding:8px 14px;border:0}
 #meeting-back{background:var(--alfa-bg);color:var(--alfa-text)}
@@ -1198,12 +1198,12 @@ body:has(#meeting-dialog[open]){overflow:hidden}
 @keyframes nextMeetingPage{from{transform:translateY(4px);opacity:.5}}
 @media(max-width:540px){
  #meeting-dialog{margin:auto 0 0;width:100%;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
- #meeting-pages,.meeting-head,#meeting-footer{padding-inline:16px}
+ #meeting-dialog #meeting-pages,.meeting-head,#meeting-dialog #meeting-footer{padding-inline:16px}
 }
 @media(max-width:360px){
  .meeting-choice{gap:5px;font-size:13px}
  .meeting-choice svg{width:20px;height:20px}
- #meeting-pages .checkbox-grid{grid-template-columns:1fr}
+ #meeting-dialog #meeting-pages .checkbox-grid{grid-template-columns:1fr}
  #meeting-dialog .meeting-flags{flex-wrap:wrap}
  .meeting-flags .checkbox-item{flex:1 0 auto}
 }
@@ -1211,8 +1211,28 @@ body:has(#meeting-dialog[open]){overflow:hidden}
  .meeting-head{padding-top:10px}
  #meeting-title{font-size:18px;margin-top:4px}
  #meeting-track{margin-top:8px}
- #meeting-pages,#meeting-footer{padding-block:10px}
+ #meeting-dialog #meeting-pages,#meeting-dialog #meeting-footer{padding-block:10px}
 }
+
+.meeting-preference{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.meeting-preference input{width:20px;height:20px;flex:none;cursor:pointer}
+#meeting-view-hint{margin-left:30px;font-size:13px;line-height:1.4;color:var(--alfa-muted)}
+#meeting-result-card[hidden],#meeting-inline[hidden],#meeting-inline [hidden],#meeting-dialog .inline-field-title{display:none!important}
+#meeting-inline .checkbox-label{overflow-wrap:anywhere;min-width:0}
+#meeting-inline .checkbox-item{min-height:42px}
+#meeting-inline .meeting-flags label{padding:8px 10px}
+#meeting-inline .inline-field-title{font-size:14px;line-height:1.35;font-weight:550;margin-bottom:6px;color:var(--alfa-text)}
+#meeting-inline #dynamic-meeting-form-success section{margin-bottom:14px}
+#meeting-inline textarea{font-size:16px;display:block}
+#meeting-inline #meeting-next{background:#242423;color:white}
+.dark-mode #meeting-inline #meeting-next{background:#bd3917}
+.status-tabs{display:flex;background:var(--alfa-bg);padding:4px;border-radius:16px;margin-bottom:16px;position:relative;isolation:isolate;--pos:0}
+.status-tabs .tab-btn{flex:1;background:none;border:0;color:var(--alfa-muted);min-height:40px;padding:8px 3px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.status-tabs::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:var(--alfa-card);box-shadow:0 1px 5px #2719001c;z-index:-1;transform:translateX(calc(var(--pos)*100%));transition:transform .32s cubic-bezier(.22,1.18,.36,1)}
+.status-tabs .active.fail{color:var(--alfa-red)}
+.status-tabs .active.success{color:var(--alfa-green)}
+.status-tabs .active::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
+@media(max-width:365px){.status-tabs .tab-btn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1289,6 +1309,14 @@ body:has(#meeting-dialog[open]){overflow:hidden}
                 <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6m0-6-6 6"/></svg>
                 Неуспешная
             </button>
+        </div>
+
+        <div class="card" id="meeting-inline" hidden>
+            <div class="card-title">Результат встречи</div>
+            <div class="status-tabs">
+                <button type="button" class="tab-btn active success" id="inline-success" onclick="setMeetingType(true)">Успешная</button>
+                <button type="button" class="tab-btn fail" id="inline-fail" onclick="setMeetingType(false)">Неуспешная</button>
+            </div>
         </div>
 
         <div class="card" id="plan-section-card">
@@ -1538,7 +1566,15 @@ body:has(#meeting-dialog[open]){overflow:hidden}
     </div>
     <button class="np-link" onclick="penChanged=false;startPenaltyEdit();showToast('Изменения правил отменены')">Отменить изменения правил</button>
 </div>
-<div id="set-pane-profile"><div class="simple-card-box">
+<div id="set-pane-profile">
+                <div class="simple-card-box">
+                    <label class="meeting-preference">
+                        <input type="checkbox" id="setting-meeting-steps" checked aria-describedby="meeting-view-hint">
+                        <span>Оформлять встречу по шагам</span>
+                    </label>
+                    <div id="meeting-view-hint">Сними галочку, чтобы видеть всю форму на главном экране.</div>
+                </div>
+                <div class="simple-card-box">
                     <h4>ФИО для отчётов</h4>
                     <input type="text" id="setting-banker-fio" class="input-text" placeholder="ФИО МБ (например: Иванов Иван Иванович)">
                 </div>
@@ -1698,6 +1734,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
                 </div>
                 <div id="meeting-fields" oninput="if(event.target.required) commentEl('meeting-error').textContent=''">
                     <div class="form-group">
+                        <label for="form-sel-sec_main" class="inline-field-title">Основной продукт</label>
                         <select id="form-sel-sec_main" aria-label="Основной продукт" required>
                             <option value="">Выберите продукт</option>
                         </select>
@@ -1719,7 +1756,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
                     <div id="fail-block" hidden>
                         <div id="dynamic-meeting-form-fail"></div>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" id="meeting-comment-group">
                         <label id="meeting-comment-label" for="meeting-comment">Комментарий</label>
                         <select id="comment-picker" hidden aria-label="Шаблон комментария" onchange="chooseComment(this.value)">
                             <option value="">-- Выберите шаблон --</option>
@@ -1781,6 +1818,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             taxRate: 0,
             fuelSettings: { consumption: 0, pricePerLiter: 0 },
             darkMode: false,
+            stepByStepMeetings: true,
             salesGroups: [],
             salesRateConfigs: []
         };
@@ -2185,6 +2223,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             loadActiveDayToUI();
             renderAll();
             renderDynamicMeetingForms();
+            applyMeetingLayout();
             if (removedPrivateFields) saveState(true);
 
 
@@ -2317,7 +2356,40 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             if (tab === 'fails') commentEl('template-text').focus();
         }
 
+        // Both views use the same controls so a change of layout keeps the draft in memory.
+        function applyMeetingLayout() {
+            const inline = state.stepByStepMeetings === false;
+            const card = commentEl('meeting-inline');
+            const host = inline ? card : commentEl('meeting-dialog');
+            const pages = commentEl('meeting-pages');
+            const footer = commentEl('meeting-footer');
+            commentEl('setting-meeting-steps').checked = !inline;
+            commentEl('meeting-result-card').hidden = inline;
+            card.hidden = !inline;
+            if (pages.parentNode !== host) {
+                host.appendChild(pages);
+                host.appendChild(footer);
+                (inline ? pages : commentEl('meeting-fields')).appendChild(commentEl('meeting-comment-group'));
+            }
+            if (!inline) return;
+            meetingSteps = [];
+            meetingIndex = 0;
+            commentEl('meeting-main').hidden = false;
+            commentEl('meeting-empty').hidden = true;
+            commentEl('meeting-fields').hidden = false;
+            footer.hidden = false;
+            commentEl('meeting-back').hidden = true;
+            commentEl('meeting-next').textContent = 'Сохранить и скопировать';
+            commentEl('meeting-error').textContent = '';
+            setMeetingType(isCurrentMeetingSuccess);
+        }
+
         function setMeetingType(isSuccess) {
+            if (state.stepByStepMeetings === false) {
+                commentEl('inline-success').classList.toggle('active', isSuccess);
+                commentEl('inline-fail').classList.toggle('active', !isSuccess);
+                for (const group of commentEl('dynamic-meeting-form-success').children) group.hidden = !isSuccess;
+            }
             isCurrentMeetingSuccess = isSuccess;
             commentEl('comment-picker').value = '';
             commentEl('comment-picker').hidden = isSuccess;
@@ -2370,6 +2442,10 @@ body:has(#meeting-dialog[open]){overflow:hidden}
         }
 
         function advanceMeeting() {
+            if (state.stepByStepMeetings === false) {
+                if (!Object.keys(state.sections.sec_main?.items || {}).length) return meetingSettings('prod');
+                return saveMeeting();
+            }
             if (!commentEl('meeting-dialog').open || !commentEl('meeting-empty').hidden) return;
             const main = commentEl('form-sel-sec_main'), client = commentEl('client-info');
             if (!main.value || !client.value.trim()) {
@@ -2388,15 +2464,18 @@ body:has(#meeting-dialog[open]){overflow:hidden}
                 const field = commentEl(id);
                 if (field) field.value = '';
             }
-            document.querySelectorAll('#meeting-dialog input[type="checkbox"]').forEach(el => el.checked = false);
+            document.querySelectorAll('#meeting-pages input[type="checkbox"]').forEach(el => el.checked = false);
             meetingSteps = [];
             meetingIndex = 0;
         }
 
+        function hasMeetingDraft() {
+            return ['form-sel-sec_main','client-info','meeting-comment','form-sel-fail-status']
+                .some(id => commentEl(id)?.value) || !!document.querySelector('#meeting-pages input:checked');
+        }
+
         function cancelMeeting() {
-            const filled = ['form-sel-sec_main','client-info','meeting-comment','form-sel-fail-status']
-                .some(id => commentEl(id)?.value) || document.querySelector('#meeting-dialog input:checked');
-            if (filled && !confirm('Закрыть встречу без сохранения?')) return;
+            if (hasMeetingDraft() && !confirm('Закрыть встречу без сохранения?')) return;
             commentEl('meeting-dialog').close();
             resetMeetingFields();
         }
@@ -2493,6 +2572,9 @@ body:has(#meeting-dialog[open]){overflow:hidden}
                 state.taxRate = parsedPreset.taxRate;
                 const taxRateInput = document.getElementById('tax-rate-input');
                 if (taxRateInput) taxRateInput.value = state.taxRate;
+            }
+            if (typeof parsedPreset.stepByStepMeetings === 'boolean') {
+                commentEl('setting-meeting-steps').checked = parsedPreset.stepByStepMeetings;
             }
             if (parsedPreset.darkMode !== undefined) {
                 state.darkMode = !!parsedPreset.darkMode;
@@ -2803,6 +2885,8 @@ body:has(#meeting-dialog[open]){overflow:hidden}
         }
 
         function renderDynamicMeetingForms() {
+            const selected = [...document.querySelectorAll('#meeting-pages select')].map(el => [el.id,el.value]);
+            const checked = [...document.querySelectorAll('#dynamic-meeting-form-success input:checked')].map(el => el.id);
             const successContainer = document.getElementById('dynamic-meeting-form-success');
             const failContainer = document.getElementById('dynamic-meeting-form-fail');
 
@@ -2845,12 +2929,12 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             }
 
             if (multiCrossHtml.length) {
-                successHtml.push(`<section hidden data-step="Кросс-продажи (мульти)">${multiCrossHtml.join('')}</section>`);
+                successHtml.push(`<section hidden data-step="Кросс-продажи (мульти)"><h3 class="inline-field-title">Кросс-продажи (мульти)</h3>${multiCrossHtml.join('')}</section>`);
             }
 
             if (singleCrossHtml.length) {
                 successHtml.push(`
-                    <section hidden data-step="Кросс-продажи">
+                    <section hidden data-step="Кросс-продажи"><h3 class="inline-field-title">Кросс-продажи (простые)</h3>
                         <div class="checkbox-grid">${singleCrossHtml.join('')}</div>
                     </section>
                 `);
@@ -2860,7 +2944,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             const appKeys = Object.keys(appItems);
             if (appKeys.length > 0) {
                 successHtml.push(`
-                    <section hidden data-step="Приложения">
+                    <section hidden data-step="Приложения"><h3 class="inline-field-title">Приложения</h3>
                         <div class="checkbox-grid">
                             ${appKeys.map(k => `
                                 <label class="checkbox-item">
@@ -2886,6 +2970,17 @@ body:has(#meeting-dialog[open]){overflow:hidden}
 
             successContainer.innerHTML = successHtml.join('');
             failContainer.innerHTML = failHtml;
+            for (const [id,value] of selected) {
+                const field = commentEl(id);
+                if (field && [...field.options].some(o => o.value === value)) field.value = value;
+            }
+            for (const id of checked) {
+                const field = commentEl(id);
+                if (field && successContainer.contains(field)) field.checked = true;
+            }
+            if (state.stepByStepMeetings === false && isCurrentMeetingSuccess) {
+                for (const section of successContainer.children) section.hidden = false;
+            }
         }
 
         function applyMeetingSync(meeting, isAdding = true) {
@@ -4285,6 +4380,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
         }
 
         function openSettings() {
+            commentEl('setting-meeting-steps').checked = state.stepByStepMeetings !== false;
             startPenaltyEdit();
             editCommentTemplate();
             renderCommentTemplates();
@@ -4308,31 +4404,29 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             if (!commitPenalty()) return;
             const draft=commentEl('template-text').value.trim();
             if (draft && draft!==state.commentTemplates[editingComment] && !saveCommentTemplate()) return;
-            const fields = [...document.querySelectorAll('#dynamic-meeting-form-fail select, #form-sel-sec_main')].map(el=>[el.id,el.value]);
             if (!npEl('np-form').hidden) {
                 if (!npEl('np-form').reportValidity() || !savePlace()) return;
             }
             saveCurrentSimpleInputs();
+            const wasInline = state.stepByStepMeetings === false;
+            state.stepByStepMeetings = commentEl('setting-meeting-steps').checked;
             document.getElementById('settings-modal').style.display = 'none';
             rebuildItemIndex();
             updateActivationLabel();
             saveState(true);
             renderAll();
             renderDynamicMeetingForms();
-            for (const [id,value] of fields) {
-                const field=commentEl(id);
-                if (field && [...field.options].some(o=>o.value===value)) field.value=value;
-            }
+            applyMeetingLayout();
             if (npEl('tab-schedule').style.display !== 'none') renderCalendar();
             if (returnToTrip && selectedDayKey) {
                 npEl('day-modal').style.display = 'block';
                 chooseTrip(tripType);
             }
             returnToTrip = false;
-            if (resumeMeeting) {
-                resumeMeeting = false;
+            if (state.stepByStepMeetings && (resumeMeeting || (wasInline && hasMeetingDraft()))) {
                 openMeeting(isCurrentMeetingSuccess);
             }
+            resumeMeeting = false;
         }
 
         function filterSettingsProducts() {
@@ -4889,7 +4983,7 @@ body:has(#meeting-dialog[open]){overflow:hidden}
             const rxr = document.getElementById('rxr-box');
             rxr.open = saved.rxrOpen === true;
             rxr.addEventListener('toggle', () => remember('rxrOpen', rxr.open));
-            const panels = document.querySelectorAll('#tab-calc .card:not(#meeting-result-card):not(.daily-summary-card), #tab-sales .card, #tab-schedule .card, #tab-calc .t0-banner-box');
+            const panels = document.querySelectorAll('#tab-calc .card:not(#meeting-inline):not(.daily-summary-card), #tab-sales .card, #tab-schedule .card, #tab-calc .t0-banner-box');
             panels.forEach(panel => {
                 let heading = panel.querySelector(':scope > .card-title, :scope > .label, :scope > .calendar-header, :scope > .t0-header, :scope > .summary-heading');
                 if (!heading) {
@@ -4930,14 +5024,16 @@ body:has(#meeting-dialog[open]){overflow:hidden}
         };
     </script>
 <script>
-for(const bar of document.querySelectorAll('.bottom-nav')){
- const buttons=[...bar.querySelectorAll('button')];
+for(const bar of document.querySelectorAll('.status-tabs,.bottom-nav')){
+ const buttons=[...bar.querySelectorAll('button')], meeting=bar.matches('.status-tabs');
+ if(meeting){bar.setAttribute('role','radiogroup');bar.setAttribute('aria-label','Результат встречи')}
  function sync(){
   const index=buttons.findIndex(b=>b.classList.contains('active'));
   bar.style.setProperty('--pos',Math.max(0,index));
   buttons.forEach((b,i)=>{
    b.tabIndex=i===index?0:-1;
-   b.setAttribute('aria-current',String(i===index));
+   if(meeting)b.setAttribute('role','radio');
+   b.setAttribute(meeting?'aria-checked':'aria-current',String(i===index));
   });
  }
  const observer=new MutationObserver(sync);
@@ -4950,6 +5046,22 @@ for(const bar of document.querySelectorAll('.bottom-nav')){
   });
  });
  sync();
+ if(meeting){
+ let start;
+ bar.addEventListener('pointerdown',e=>{if(e.isPrimary)start=e.clientX});
+ bar.addEventListener('pointercancel',()=>start=null);
+ bar.addEventListener('pointerup',e=>{
+  if(start!=null&&Math.abs(e.clientX-start)>16){
+   const r=bar.getBoundingClientRect();
+   const target=buttons[Number(e.clientX>r.left+r.width/2)];
+   if(!target.classList.contains('active'))target.click();
+   const block=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};
+   bar.addEventListener('click',block,{capture:true,once:true});
+   setTimeout(()=>bar.removeEventListener('click',block,true),250);
+  }
+  start=null;
+ });
+ }
 }
 const amount=document.getElementById('today-profit');
 let last=amount.textContent;
